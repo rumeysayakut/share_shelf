@@ -9,10 +9,10 @@ import com.shareshelf.entity.User;
 import com.shareshelf.mapper.BookReviewMapper;
 import com.shareshelf.repository.BookRepository;
 import com.shareshelf.repository.BookReviewRepository;
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
@@ -25,6 +25,7 @@ public class BookReviewService {
     private final BookRepository bookRepository;
     private final BookReviewMapper bookReviewMapper;
 
+    @Transactional(readOnly = true)
     public List<BookReviewResponseDto> getBookReviews(Long bookId) {
         findActiveBook(bookId);
 
@@ -35,6 +36,7 @@ public class BookReviewService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
     public Double getAverageRating(Long bookId) {
         findActiveBook(bookId);
 
@@ -42,6 +44,7 @@ public class BookReviewService {
         return average == null ? 0.0 : average;
     }
 
+    @Transactional(readOnly = true)
     public long getReviewCount(Long bookId) {
         findActiveBook(bookId);
         return bookReviewRepository.countByBookId(bookId);

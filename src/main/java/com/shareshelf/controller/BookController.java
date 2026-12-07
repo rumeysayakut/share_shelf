@@ -36,29 +36,33 @@ public class BookController {
         return "books/list";
     }
 
-    @GetMapping("/{id}")
-    public String getBookById(
-            @PathVariable Long id,
-            @RequestParam(required = false) String from,
-            @RequestParam(required = false) String view,
-            Model model,
-            @AuthenticationPrincipal User currentUser) {
 
-        model.addAttribute("book", bookService.getBookById(id));
-        model.addAttribute("isAuthenticated", currentUser != null);
+@GetMapping("/{id}")
+public String getBookById(
+        @PathVariable Long id,
+        @RequestParam(required = false) String from,
+        @RequestParam(required = false) String view,
+        Model model,
+        @AuthenticationPrincipal User currentUser) {
 
-        String returnUrl = "/books";
+    model.addAttribute("book", bookService.getBookById(id));
+    model.addAttribute("isAuthenticated", currentUser != null);
+    model.addAttribute("currentUserId",
+            currentUser != null ? currentUser.getId() : null);
 
-        if ("shares".equals(from)) {
-            returnUrl = "mine".equals(view)
-                    ? "/shares?view=mine"
-                    : "/shares";
-        }
+    String returnUrl = "/books";
 
-        model.addAttribute("returnUrl", returnUrl);
-
-        return "books/detail";
+    if ("shares".equals(from)) {
+        returnUrl = "mine".equals(view)
+                ? "/shares?view=mine"
+                : "/shares";
     }
+
+    model.addAttribute("returnUrl", returnUrl);
+
+    return "books/detail";
+}
+
 
     @GetMapping("/new")
     public String showCreateBookForm() {

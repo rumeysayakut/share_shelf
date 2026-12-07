@@ -78,6 +78,7 @@ public class SecurityConfig {
                         .requestMatchers("/shares/**").authenticated()
                         .requestMatchers("/books/new").authenticated()
                         .requestMatchers("/books/*/edit").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/book-reviews/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/books/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/book-reviews/**").permitAll()
                         .requestMatchers("/books/**").authenticated()

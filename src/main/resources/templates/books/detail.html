@@ -7,7 +7,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title th:text="${book.title} + ' | ShareShelf'">Kitap Detayı | ShareShelf</title>
     <link rel="stylesheet" th:href="@{/css/books.css}">
+    <link rel="stylesheet" th:href="@{/css/book-reviews.css}">
     <script th:src="@{/js/auth.js}" defer></script>
+    <script th:src="@{/js/book-reviews.js}" defer></script>
 </head>
 
 <body>
@@ -73,6 +75,93 @@
                 </p>
             </div>
 
+        </div>
+
+    </section>
+
+    <section class="book-reviews-section"
+             th:attr="data-book-id=${book.id},data-current-user-id=${currentUserId}">
+
+        <div class="reviews-heading">
+            <div>
+                <span class="eyebrow">OKUR YORUMLARI</span>
+                <h2>Okurlar Ne Düşünüyor?</h2>
+                <p>Bu kitabı okuyanların değerlendirmelerini keşfet.</p>
+            </div>
+        </div>
+
+        <div class="rating-summary">
+
+            <div class="rating-score">
+                <strong id="averageRating">0.0</strong>
+                <div class="rating-stars" id="averageStars">☆☆☆☆☆</div>
+                <span id="reviewCount">Henüz değerlendirme yok</span>
+            </div>
+
+            <div class="rating-description">
+                <h3>Sen de değerlendirmeye katıl!</h3>
+                <p>Kitap hakkındaki düşüncelerini diğer okurlarla paylaş.</p>
+            </div>
+
+        </div>
+
+        <div class="review-form-card" th:if="${isAuthenticated}">
+
+            <h3 id="reviewFormTitle">Kitabı Değerlendir</h3>
+
+            <form id="reviewForm">
+
+                <div class="review-rating-input">
+                    <label for="reviewRating">Puanın</label>
+
+                    <select id="reviewRating" required>
+                        <option value="5">★★★★★ - Çok iyi</option>
+                        <option value="4">★★★★☆ - İyi</option>
+                        <option value="3">★★★☆☆ - Orta</option>
+                        <option value="2">★★☆☆☆ - Zayıf</option>
+                        <option value="1">★☆☆☆☆ - Beğenmedim</option>
+                    </select>
+                </div>
+
+                <div class="review-comment-input">
+                    <label for="reviewComment">Yorumun</label>
+                    <textarea id="reviewComment"
+                              maxlength="2000"
+                              rows="5"
+                              placeholder="Kitap hakkındaki düşüncelerini yazabilirsin..."></textarea>
+                    <span>En fazla 2000 karakter</span>
+                </div>
+
+                <div class="review-form-actions">
+                    <button type="submit" id="reviewSubmitButton">
+                        Değerlendirmeyi Gönder
+                    </button>
+
+                    <button type="button"
+                            id="cancelReviewEdit"
+                            hidden>
+                        Vazgeç
+                    </button>
+                </div>
+
+                <p id="reviewFormMessage" class="review-message"></p>
+
+            </form>
+
+        </div>
+
+        <div class="review-login-notice" th:unless="${isAuthenticated}">
+            <p>Kitabı değerlendirmek ve yorum yazmak için giriş yapmalısın.</p>
+            <a th:href="@{/login}">Giriş Yap</a>
+        </div>
+
+        <div class="reviews-list-heading">
+            <h3>Değerlendirmeler</h3>
+            <span id="reviewsTotal">0 yorum</span>
+        </div>
+
+        <div id="reviewsList" class="reviews-list">
+            <div class="reviews-loading">Değerlendirmeler yükleniyor...</div>
         </div>
 
     </section>

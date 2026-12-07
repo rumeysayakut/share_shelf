@@ -1,0 +1,356 @@
+
+.book-reviews-section {
+    margin-top: 55px;
+}
+
+.reviews-heading {
+    margin-bottom: 25px;
+}
+
+.reviews-heading h2 {
+    margin: 10px 0;
+    color: #1B4332;
+    font-size: 29px;
+}
+
+.reviews-heading p {
+    margin: 0;
+    color: #77736D;
+    font-size: 14px;
+}
+
+.rating-summary {
+    display: flex;
+    align-items: center;
+    gap: 35px;
+    padding: 28px 32px;
+    border: 1px solid #E9E2D9;
+    border-radius: 15px;
+    background: #FFFFFF;
+}
+
+.rating-score {
+    min-width: 160px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+}
+
+.rating-score strong {
+    color: #1B4332;
+    font-size: 45px;
+}
+
+.rating-stars,
+.review-card-rating {
+    color: #D97706;
+    letter-spacing: 3px;
+}
+
+.rating-stars {
+    font-size: 21px;
+}
+
+.rating-score span {
+    color: #77736D;
+    font-size: 12px;
+}
+
+.rating-description {
+    padding-left: 35px;
+    border-left: 1px solid #E9E2D9;
+}
+
+.rating-description h3 {
+    margin: 0 0 8px;
+    color: #1B4332;
+    font-size: 17px;
+}
+
+.rating-description p {
+    margin: 0;
+    color: #77736D;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.review-form-card {
+    margin-top: 25px;
+    padding: 28px;
+    border: 1px solid #E9E2D9;
+    border-radius: 15px;
+    background: #FFFFFF;
+}
+
+.review-form-card h3 {
+    margin: 0 0 22px;
+    color: #1B4332;
+    font-size: 19px;
+}
+
+.review-rating-input,
+.review-comment-input {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-bottom: 20px;
+}
+
+.review-rating-input label,
+.review-comment-input label {
+    color: #1B4332;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.review-rating-input select,
+.review-comment-input textarea {
+    width: 100%;
+    padding: 13px 14px;
+    border: 1px solid #DED8CF;
+    border-radius: 8px;
+    outline: none;
+    background: #FDFBF7;
+    color: #374151;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.review-rating-input select:focus,
+.review-comment-input textarea:focus {
+    border-color: #1B4332;
+}
+
+.review-comment-input textarea {
+    resize: vertical;
+    line-height: 1.7;
+}
+
+.review-comment-input span {
+    color: #999187;
+    font-size: 11px;
+    text-align: right;
+}
+
+.review-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.review-form-actions button {
+    min-height: 43px;
+    padding: 0 19px;
+    border: none;
+    border-radius: 8px;
+    background: #1B4332;
+    color: white;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.review-form-actions button:hover {
+    background: #24563F;
+}
+
+.review-form-actions button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.review-form-actions #cancelReviewEdit {
+    border: 1px solid #DED8CF;
+    background: white;
+    color: #5F625F;
+}
+
+.review-message {
+    margin: 12px 0 0;
+    color: #1B4332;
+    font-size: 13px;
+}
+
+.review-message.error {
+    color: #B42318;
+}
+
+.review-login-notice {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-top: 25px;
+    padding: 20px;
+    border: 1px solid #E9E2D9;
+    border-radius: 12px;
+    background: #FFFFFF;
+}
+
+.review-login-notice p {
+    margin: 0;
+    color: #77736D;
+    font-size: 13px;
+}
+
+.review-login-notice a {
+    padding: 10px 17px;
+    border-radius: 8px;
+    background: #1B4332;
+    color: white;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.reviews-list-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin: 35px 0 18px;
+}
+
+.reviews-list-heading h3 {
+    margin: 0;
+    color: #1B4332;
+    font-size: 20px;
+}
+
+.reviews-list-heading span {
+    color: #77736D;
+    font-size: 12px;
+}
+
+.reviews-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.review-card {
+    padding: 23px;
+    border: 1px solid #E9E2D9;
+    border-radius: 13px;
+    background: #FFFFFF;
+}
+
+.review-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.review-user-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.review-user-name {
+    color: #1B4332;
+    font-size: 14px;
+}
+
+.review-date {
+    color: #999187;
+    font-size: 11px;
+}
+
+.review-card-rating {
+    font-size: 16px;
+    white-space: nowrap;
+}
+
+.review-comment {
+    margin: 18px 0 5px;
+    color: #5F625F;
+    font-size: 14px;
+    line-height: 1.8;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.review-card-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 15px;
+    margin-top: 15px;
+    padding-top: 13px;
+    border-top: 1px solid #F0ECE6;
+}
+
+.review-card-actions button {
+    padding: 0;
+    border: none;
+    background: transparent;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.review-edit-button {
+    color: #1B4332;
+}
+
+.review-delete-button {
+    color: #B42318;
+}
+
+.reviews-empty,
+.reviews-loading,
+.review-error {
+    padding: 30px 20px;
+    border: 1px dashed #D9CFC1;
+    border-radius: 12px;
+    color: #77736D;
+    font-size: 13px;
+    line-height: 1.7;
+    text-align: center;
+}
+
+.review-error {
+    color: #B42318;
+}
+
+@media (max-width: 650px) {
+    .book-reviews-section {
+        margin-top: 40px;
+    }
+
+    .reviews-heading h2 {
+        font-size: 24px;
+    }
+
+    .rating-summary {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 20px;
+        padding: 22px;
+    }
+
+    .rating-score {
+        width: 100%;
+    }
+
+    .rating-description {
+        width: 100%;
+        padding: 18px 0 0;
+        border-top: 1px solid #E9E2D9;
+        border-left: none;
+    }
+
+    .review-form-card {
+        padding: 20px;
+    }
+
+    .review-card {
+        padding: 18px;
+    }
+
+    .review-login-notice {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
