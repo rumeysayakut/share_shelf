@@ -306,3 +306,7 @@
         width: 100%;
     }
 }
+
+.list-book-card {
+    flex-wrap: wrap;
+}

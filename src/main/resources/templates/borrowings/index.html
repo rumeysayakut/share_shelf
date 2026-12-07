@@ -120,13 +120,20 @@
             background: #2D6048;
         }
 
+        .borrowing-info {
+            margin-top: 15px;
+            color: #62665F;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
         @media (max-width: 600px) {
             .borrowing-tabs {
                 gap: 8px;
             }
 
             .borrowing-tab {
-                flex: 1;
+                flex: 1 1 calc(50% - 8px);
                 padding: 11px 8px;
                 text-align: center;
                 font-size: 12px;
@@ -147,11 +154,12 @@
             <div>
                 <span class="shares-eyebrow">KİTAP PAYLAŞIMLARIM</span>
                 <h1>Ödünç İşlemleri</h1>
-                <p>Kitap isteklerini ve gönderdiğin talepleri buradan takip edebilirsin.</p>
+                <p>Kitap isteklerini, teslimatları ve ödünç işlemlerini buradan takip edebilirsin.</p>
             </div>
         </div>
 
         <div class="borrowing-tabs">
+
             <a th:href="@{/borrowings(view='incoming')}"
                th:classappend="${view == 'incoming'} ? ' active' : ''"
                class="borrowing-tab">
@@ -164,10 +172,17 @@
                 Gönderdiğim İstekler
             </a>
 
+            <a th:href="@{/borrowings(view='borrowed')}"
+               th:classappend="${view == 'borrowed'} ? ' active' : ''"
+               class="borrowing-tab">
+                Ödünç İşlemlerim
+            </a>
+
             <a th:href="@{/conversations}"
                class="borrowing-tab">
                 Mesajlarım
             </a>
+
         </div>
 
         <div th:if="${successMessage != null}"
@@ -181,11 +196,12 @@
         </div>
 
         <div th:if="${#lists.isEmpty(requests)}" class="shares-empty">
+
             <div class="shares-empty-icon">📚</div>
 
             <div th:if="${view == 'incoming'}">
                 <h3>Henüz gelen bir istek yok</h3>
-                <p>Paylaştığın kitaplara gelen ödünç alma istekleri burada görünecek.</p>
+                <p>Paylaştığın kitaplara gelen ve cevap bekleyen istekler burada görünecek.</p>
             </div>
 
             <div th:if="${view == 'sent'}">
@@ -195,6 +211,15 @@
                     Kitapları Keşfet
                 </a>
             </div>
+
+            <div th:if="${view == 'borrowed'}">
+                <h3>Henüz devam eden bir ödünç işlemin yok</h3>
+                <p>Teslimat onayı bekleyen veya ödünç aldığın kitaplar burada görünecek.</p>
+                <a th:href="@{/shares}" class="shares-primary-button">
+                    Kitapları Keşfet
+                </a>
+            </div>
+
         </div>
 
         <div th:unless="${#lists.isEmpty(requests)}" class="shares-grid">
@@ -204,8 +229,18 @@
                 <div class="share-card-body">
 
                     <span class="shares-eyebrow"
-                          th:text="${view == 'incoming'} ? 'GELEN İSTEK' : 'GÖNDERİLEN İSTEK'">
-                        ÖDÜNÇ İSTEĞİ
+                          th:if="${view == 'incoming'}">
+                        GELEN İSTEK
+                    </span>
+
+                    <span class="shares-eyebrow"
+                          th:if="${view == 'sent'}">
+                        GÖNDERİLEN İSTEK
+                    </span>
+
+                    <span class="shares-eyebrow"
+                          th:if="${view == 'borrowed'}">
+                        ÖDÜNÇ İŞLEMİ
                     </span>
 
                     <h3 th:text="${request.bookTitle}">Kitap adı</h3>
@@ -224,6 +259,20 @@
                         </strong>
                     </p>
 
+                    <p th:if="${view == 'borrowed' and request.borrowerId == currentUserId}">
+                        Kitap sahibi:
+                        <strong th:text="${request.ownerFirstName + ' ' + request.ownerLastName}">
+                            Kullanıcı
+                        </strong>
+                    </p>
+
+                    <p th:if="${view == 'borrowed' and request.ownerId == currentUserId}">
+                        Ödünç alan:
+                        <strong th:text="${request.borrowerFirstName + ' ' + request.borrowerLastName}">
+                            Kullanıcı
+                        </strong>
+                    </p>
+
                     <span class="borrowing-status"
                           th:text="${request.statusLabel}">
                         Beklemede
@@ -232,6 +281,11 @@
                     <p class="borrowing-date"
                        th:if="${request.requestedAt != null}"
                        th:text="${'İstek tarihi: ' + #temporals.format(request.requestedAt, 'dd.MM.yyyy HH:mm')}">
+                    </p>
+
+                    <p class="borrowing-date"
+                       th:if="${request.borrowedAt != null}"
+                       th:text="${'Teslim tarihi: ' + #temporals.format(request.borrowedAt, 'dd.MM.yyyy HH:mm')}">
                     </p>
 
                     <div class="borrowing-actions"
@@ -253,14 +307,23 @@
 
                     </div>
 
-                    <div th:if="${view == 'sent' and request.status != null and request.status.name() == 'ACCEPTED'}">
-                        <p style="margin-top: 15px; color: #1B4332; font-size: 13px;">
-                            İsteğin kabul edildi. Artık kitap sahibiyle iletişim kurabilirsin.
-                        </p>
-                    </div>
+                    <p class="borrowing-info"
+                       th:if="${view == 'sent' and request.status != null and request.status.name() == 'ACCEPTED'}">
+                        İsteğin kabul edildi. Teslimat aşamasını kitap sahibiyle sohbet üzerinden tamamlayabilirsin.
+                    </p>
+
+                    <p class="borrowing-info"
+                       th:if="${view == 'borrowed' and request.status != null and (request.status.name() == 'HANDOVER_PENDING' or request.status.name() == 'ACCEPTED')}">
+                        Kitabın fiziksel teslimatı henüz iki tarafça da onaylanmadı. Sohbet üzerinden teslimat durumunu takip edebilirsin.
+                    </p>
+
+                    <p class="borrowing-info"
+                       th:if="${view == 'borrowed' and request.status != null and request.status.name() == 'RETURN_PENDING'}">
+                        Kitabın iadesi bekleniyor. İade tamamlandığında bu işlem listeden kaldırılacak.
+                    </p>
 
                     <div class="borrowing-actions"
-                         th:if="${request.status != null and (request.status.name() == 'ACCEPTED' or request.status.name() == 'HANDOVER_PENDING' or request.status.name() == 'BORROWED' or request.status.name() == 'RETURN_PENDING' or request.status.name() == 'RETURNED' or request.status.name() == 'OVERDUE' or request.status.name() == 'DISPUTED')}">
+                         th:if="${request.status != null and (request.status.name() == 'ACCEPTED' or request.status.name() == 'HANDOVER_PENDING' or request.status.name() == 'BORROWED' or request.status.name() == 'RETURN_PENDING' or request.status.name() == 'OVERDUE' or request.status.name() == 'DISPUTED')}">
 
                         <a th:href="@{/conversations/borrowing/{id}(id=${request.id})}"
                            class="conversation-button">

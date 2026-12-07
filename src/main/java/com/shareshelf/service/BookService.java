@@ -6,13 +6,14 @@ import com.shareshelf.dto.request.BookSummaryRequestDto;
 import com.shareshelf.dto.response.BookResponseDto;
 import com.shareshelf.dto.response.BookSummaryResponseDto;
 import com.shareshelf.entity.Book;
+import com.shareshelf.entity.BookShareStatus;
+import com.shareshelf.entity.ShareType;
 import com.shareshelf.entity.User;
 import com.shareshelf.entity.UserRole;
 import com.shareshelf.mapper.BookMapper;
 import com.shareshelf.repository.BookRepository;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
-import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
@@ -43,10 +44,11 @@ public class BookService {
     }
 
     public List<BookResponseDto> getAllBooks() {
-        return bookRepository.findAll(
-                        Sort.by(Sort.Direction.DESC, "createdAt")
-                ).stream()
-                .filter(book -> book.getDeletedAt() == null)
+        return bookRepository.findBooksWithActiveShares(
+                        BookShareStatus.ACTIVE,
+                        ShareType.LOAN
+                )
+                .stream()
                 .map(bookMapper::toResponseDto)
                 .toList();
     }

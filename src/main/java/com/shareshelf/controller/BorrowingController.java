@@ -53,21 +53,34 @@ public class BorrowingController {
             @AuthenticationPrincipal User currentUser,
             Model model) {
 
-        boolean sentView = "sent".equals(view);
+        String selectedView;
 
-        if (sentView) {
-            model.addAttribute(
-                    "requests",
-                    borrowingService.getMyRequests(currentUser)
-            );
-        } else {
-            model.addAttribute(
-                    "requests",
-                    borrowingService.getIncomingRequests(currentUser)
-            );
+        switch (view) {
+            case "sent" -> {
+                selectedView = "sent";
+                model.addAttribute(
+                        "requests",
+                        borrowingService.getMyRequests(currentUser)
+                );
+            }
+            case "borrowed" -> {
+                selectedView = "borrowed";
+                model.addAttribute(
+                        "requests",
+                        borrowingService.getBorrowingOperations(currentUser)
+                );
+            }
+            default -> {
+                selectedView = "incoming";
+                model.addAttribute(
+                        "requests",
+                        borrowingService.getIncomingRequests(currentUser)
+                );
+            }
         }
 
-        model.addAttribute("view", sentView ? "sent" : "incoming");
+        model.addAttribute("view", selectedView);
+        model.addAttribute("currentUserId", currentUser.getId());
         model.addAttribute("isAuthenticated", true);
 
         return "borrowings/index";
@@ -190,7 +203,12 @@ public class BorrowingController {
                 "İstek yalnızca senin listenden kaldırıldı."
         );
 
-        return "redirect:/borrowings?view=" +
-                ("sent".equals(view) ? "sent" : "incoming");
+        String selectedView = switch (view) {
+            case "sent" -> "sent";
+            case "borrowed" -> "borrowed";
+            default -> "incoming";
+        };
+
+        return "redirect:/borrowings?view=" + selectedView;
     }
 }

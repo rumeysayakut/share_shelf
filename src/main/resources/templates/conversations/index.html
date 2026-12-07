@@ -180,7 +180,7 @@
             }
 
             .borrowing-tab {
-                flex: 1;
+                flex: 1 1 calc(50% - 8px);
                 padding: 11px 8px;
                 text-align: center;
                 font-size: 12px;
@@ -215,7 +215,7 @@
 <main class="messages-page">
 
     <div class="messages-heading">
-        <span>SHAREShelf İLETİŞİM</span>
+        <span>SHARESHELF İLETİŞİM</span>
         <h1>Mesajlarım</h1>
         <p>Kitap paylaşımı yaptığın kullanıcılarla olan sohbetlerini buradan takip edebilirsin.</p>
     </div>
@@ -230,6 +230,11 @@
         <a th:href="@{/borrowings(view='sent')}"
            class="borrowing-tab">
             Gönderdiğim İstekler
+        </a>
+
+        <a th:href="@{/borrowings(view='borrowed')}"
+           class="borrowing-tab">
+            Ödünç İşlemlerim
         </a>
 
         <a th:href="@{/conversations}"

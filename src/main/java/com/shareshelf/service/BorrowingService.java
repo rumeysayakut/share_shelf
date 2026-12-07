@@ -42,13 +42,19 @@ public class BorrowingService {
             BorrowingStatus.DISPUTED
     );
 
-    private final List<BorrowingStatus> incomingStatuses = List.of(
-            BorrowingStatus.PENDING,
+    private final List<BorrowingStatus> loanStatuses = List.of(
+            BorrowingStatus.HANDOVER_PENDING,
+            BorrowingStatus.BORROWED,
+            BorrowingStatus.RETURN_PENDING,
+            BorrowingStatus.OVERDUE,
+            BorrowingStatus.DISPUTED
+    );
+
+    private final List<BorrowingStatus> ownerOperationStatuses = List.of(
             BorrowingStatus.ACCEPTED,
             BorrowingStatus.HANDOVER_PENDING,
             BorrowingStatus.BORROWED,
             BorrowingStatus.RETURN_PENDING,
-            BorrowingStatus.RETURNED,
             BorrowingStatus.OVERDUE,
             BorrowingStatus.DISPUTED
     );
@@ -142,7 +148,37 @@ public class BorrowingService {
         validateUser(currentUser);
 
         return borrowingRepository
-                .findVisibleRequestsByBorrowerId(currentUser.getId())
+                .findVisibleRequestsByBorrowerId(
+                        currentUser.getId(),
+                        loanStatuses
+                )
+                .stream()
+                .map(borrowingMapper::toResponseDto)
+                .toList();
+    }
+
+    public List<BorrowingResponseDto> getIncomingRequests(User currentUser) {
+        validateUser(currentUser);
+
+        return borrowingRepository
+                .findVisibleIncomingRequests(
+                        currentUser.getId(),
+                        BorrowingStatus.PENDING
+                )
+                .stream()
+                .map(borrowingMapper::toResponseDto)
+                .toList();
+    }
+
+    public List<BorrowingResponseDto> getBorrowingOperations(User currentUser) {
+        validateUser(currentUser);
+
+        return borrowingRepository
+                .findVisibleBorrowingOperations(
+                        currentUser.getId(),
+                        ownerOperationStatuses,
+                        loanStatuses
+                )
                 .stream()
                 .map(borrowingMapper::toResponseDto)
                 .toList();
@@ -396,16 +432,6 @@ public class BorrowingService {
         return borrowingMapper.toResponseDto(
                 borrowingRepository.save(borrowing)
         );
-    }
-
-    public List<BorrowingResponseDto> getIncomingRequests(User currentUser) {
-        validateUser(currentUser);
-
-        return borrowingRepository
-                .findVisibleIncomingRequests(currentUser.getId(), incomingStatuses)
-                .stream()
-                .map(borrowingMapper::toResponseDto)
-                .toList();
     }
 
     @Transactional

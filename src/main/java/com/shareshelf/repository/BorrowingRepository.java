@@ -53,22 +53,46 @@ public interface BorrowingRepository extends JpaRepository<Borrowing, Long> {
             SELECT b FROM Borrowing b
             WHERE b.borrower.id = :borrowerId
             AND b.borrowerDeletedAt IS NULL
+            AND b.status NOT IN :loanStatuses
             ORDER BY b.requestedAt DESC
             """)
     List<Borrowing> findVisibleRequestsByBorrowerId(
-            @Param("borrowerId") Long borrowerId
+            @Param("borrowerId") Long borrowerId,
+            @Param("loanStatuses") Collection<BorrowingStatus> loanStatuses
     );
 
     @Query("""
             SELECT b FROM Borrowing b
             WHERE b.bookShare.user.id = :ownerId
-            AND b.status IN :statuses
+            AND b.status = :status
             AND b.ownerDeletedAt IS NULL
             ORDER BY b.requestedAt DESC
             """)
     List<Borrowing> findVisibleIncomingRequests(
             @Param("ownerId") Long ownerId,
-            @Param("statuses") Collection<BorrowingStatus> statuses
+            @Param("status") BorrowingStatus status
+    );
+
+    @Query("""
+            SELECT b FROM Borrowing b
+            WHERE
+                (
+                    b.bookShare.user.id = :userId
+                    AND b.ownerDeletedAt IS NULL
+                    AND b.status IN :ownerStatuses
+                )
+                OR
+                (
+                    b.borrower.id = :userId
+                    AND b.borrowerDeletedAt IS NULL
+                    AND b.status IN :borrowerStatuses
+                )
+            ORDER BY b.updatedAt DESC
+            """)
+    List<Borrowing> findVisibleBorrowingOperations(
+            @Param("userId") Long userId,
+            @Param("ownerStatuses") Collection<BorrowingStatus> ownerStatuses,
+            @Param("borrowerStatuses") Collection<BorrowingStatus> borrowerStatuses
     );
 
     List<Borrowing> findAllByBorrower_IdOrderByRequestedAtDesc(

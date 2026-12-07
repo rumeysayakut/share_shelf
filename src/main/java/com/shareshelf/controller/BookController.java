@@ -27,9 +27,7 @@ public class BookController {
     }
 
     @GetMapping
-    public String getAllBooks(
-            Model model,
-            @AuthenticationPrincipal User currentUser) {
+    public String getAllBooks(Model model, @AuthenticationPrincipal User currentUser) {
 
         List<BookResponseDto> books = bookService.getAllBooks();
         model.addAttribute("books", books);
