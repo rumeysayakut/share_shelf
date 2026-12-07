@@ -2,7 +2,7 @@
 # Kitap Sistemi
 1. Kullanıcı kitap ekleyebilecek.
 2. Kullanıcı eklediği kitabın bilgilerini sisteme kaydedebilecek.
-3. Kitap eklendiğinde Gemini API kullanılarak otomatik kitap özeti oluşturulacak.
+3. Kitap ekleme ekranında Gemini ile açıklama oluşturulabiliyor.
 4. Kullanıcı kitabı okuduktan sonra kitap hakkında kendi düşüncelerini yazabilecek.
 5. Kullanıcı kitaplara puan verebilecek.
 6. Kullanıcı okuduğu kitaplardan beğendiği alıntıları kaydedebilecek.
@@ -36,8 +36,8 @@
 29. Bir kullanıcı başka bir kullanıcının kitabını ödünç almak için talep gönderebilecek.
 30. Kitap sahibi gelen talebi kabul veya reddedebilecek.
 31. Kitap teslim süreci sistem üzerinden takip edilebilecek.
-32. Kitap tesliminde QR kod veya tek kullanımlık PIN kullanılabilecek.
-33. Kitap iade edildiğinde yine QR/PIN ile teslim doğrulanabilecek.
+32. Kitap sahibi ve ödünç alan ayrı ayrı teslim onayı veriyor.
+33. İade sürecinde tarafların onaylarıyla işlem doğrulanıyor.
 34. Kitabın durumu sistem üzerinde otomatik güncellenecek.
 # Bildirimler
 35. Kullanıcı istediği kitabı takip edebilecek.
