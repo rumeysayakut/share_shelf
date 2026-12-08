@@ -8,6 +8,7 @@
     <title>Topluluk | ShareShelf</title>
     <link rel="stylesheet" th:href="@{/css/books.css}">
     <link rel="stylesheet" th:href="@{/css/communities.css}">
+    <link rel="stylesheet" th:href="@{/css/community-activities.css}">
     <script th:src="@{/js/auth.js}" defer></script>
     <script th:inline="javascript">
         window.communityId = [[${communityId}]];
@@ -34,7 +35,6 @@
     <div id="communityDetailContent" hidden>
 
         <section class="community-detail-hero">
-
             <div class="community-detail-cover" id="communityDetailCover">
                 📚
             </div>
@@ -51,39 +51,144 @@
 
                 <div class="community-detail-actions" id="communityDetailActions"></div>
             </div>
-
         </section>
 
-        <section class="community-coming-section">
-            <div>
-                <span class="community-eyebrow">OKUMA YOLCULUĞU</span>
-                <h2>Bu toplulukta neler olacak?</h2>
-                <p>
-                    Topluluk üyeleri kitap önerilerinde bulunabilecek,
-                    birlikte okunacak kitapları oylayabilecek ve
-                    okudukları kitaplar hakkında sohbet edebilecek.
+        <section id="communityActivities" class="community-activities" hidden>
+
+            <nav class="community-activity-tabs">
+                <button type="button" class="activity-tab active" data-tab="suggestions">
+                    📖 Kitap Önerileri
+                </button>
+                <button type="button" class="activity-tab" data-tab="polls">
+                    🗳️ Oylamalar
+                </button>
+                <button type="button" class="activity-tab" data-tab="messages">
+                    💬 Sohbet
+                </button>
+            </nav>
+
+            <section id="suggestionsPanel" class="activity-panel">
+
+                <div class="activity-heading">
+                    <div>
+                        <span class="community-eyebrow">TOPLULUK KÜTÜPHANESİ</span>
+                        <h2>Kitap Önerileri</h2>
+                        <p>Birlikte okuyabileceğiniz kitapları keşfedin.</p>
+                    </div>
+                </div>
+
+                <form id="suggestionForm" class="activity-form">
+                    <h3>Kitap Öner</h3>
+
+                    <div class="activity-form-grid">
+                        <label>
+                            Kitap adı
+                            <input type="text" id="suggestionTitle" maxlength="200" required>
+                        </label>
+
+                        <label>
+                            Yazar
+                            <input type="text" id="suggestionAuthor" maxlength="150" required>
+                        </label>
+
+                        <label class="activity-full-width">
+                            Kapak görseli bağlantısı
+                            <input type="url" id="suggestionCover" maxlength="1000">
+                        </label>
+
+                        <label class="activity-full-width">
+                            Neden öneriyorsun?
+                            <textarea id="suggestionReason" maxlength="2000" rows="3"></textarea>
+                        </label>
+                    </div>
+
+                    <button type="submit" class="activity-primary-button">
+                        Kitabı Öner
+                    </button>
+                    <p id="suggestionFormMessage" class="activity-message"></p>
+                </form>
+
+                <div id="suggestionsList" class="suggestions-grid"></div>
+                <p id="suggestionsEmpty" class="activity-empty" hidden>
+                    Henüz kitap önerilmemiş. İlk öneriyi sen yap!
                 </p>
-            </div>
+            </section>
 
-            <div class="community-coming-grid">
-                <article>
-                    <span>📖</span>
-                    <h3>Kitap Önerileri</h3>
-                    <p>Üyeler sevdikleri kitapları topluluğa önerebilecek.</p>
-                </article>
+            <section id="pollsPanel" class="activity-panel" hidden>
 
-                <article>
-                    <span>🗳️</span>
-                    <h3>Kitap Oylamaları</h3>
-                    <p>Birlikte okunacak kitabı topluluk üyeleri seçecek.</p>
-                </article>
+                <div class="activity-heading">
+                    <div>
+                        <span class="community-eyebrow">BİRLİKTE KARAR VERELİM</span>
+                        <h2>Kitap Oylamaları</h2>
+                        <p>Topluluğun birlikte okuyacağı kitabı seçin.</p>
+                    </div>
+                </div>
 
-                <article>
-                    <span>💬</span>
-                    <h3>Kitap Sohbetleri</h3>
-                    <p>Okuduklarınız hakkında fikirlerinizi paylaşabileceksiniz.</p>
-                </article>
-            </div>
+                <form id="pollForm" class="activity-form">
+                    <h3>Yeni oylama oluştur</h3>
+
+                    <div class="activity-form-grid">
+                        <label>
+                            Oylama türü
+                            <select id="pollPeriod" required>
+                                <option value="WEEKLY">Haftalık kitap</option>
+                                <option value="MONTHLY">Aylık kitap</option>
+                            </select>
+                        </label>
+
+                        <label>
+                            Başlangıç
+                            <input type="datetime-local" id="pollStartsAt" required>
+                        </label>
+
+                        <label>
+                            Bitiş
+                            <input type="datetime-local" id="pollEndsAt" required>
+                        </label>
+                    </div>
+
+                    <button type="submit" class="activity-primary-button">
+                        Oylama Oluştur
+                    </button>
+                    <p id="pollFormMessage" class="activity-message"></p>
+                </form>
+
+                <div id="pollsList" class="polls-list"></div>
+                <p id="pollsEmpty" class="activity-empty" hidden>
+                    Henüz oylama oluşturulmamış.
+                </p>
+            </section>
+
+            <section id="messagesPanel" class="activity-panel" hidden>
+
+                <div class="activity-heading">
+                    <div>
+                        <span class="community-eyebrow">OKUMA KULÜBÜ SOHBETİ</span>
+                        <h2>Topluluk Sohbeti</h2>
+                        <p>Kitaplar hakkında düşüncelerini diğer üyelerle paylaş.</p>
+                    </div>
+                </div>
+
+                <div class="community-chat">
+                    <div id="communityMessages" class="community-chat-messages"></div>
+
+                    <form id="communityMessageForm" class="community-chat-form">
+                        <textarea
+                                id="communityMessageInput"
+                                maxlength="3000"
+                                rows="2"
+                                placeholder="Mesajını yaz..."
+                                required></textarea>
+
+                        <button type="submit" class="activity-primary-button">
+                            Gönder
+                        </button>
+                    </form>
+
+                    <p id="chatFormMessage" class="activity-message"></p>
+                </div>
+            </section>
+
         </section>
 
     </div>
