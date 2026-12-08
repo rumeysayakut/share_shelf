@@ -1,0 +1,98 @@
+
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Topluluk | ShareShelf</title>
+    <link rel="stylesheet" th:href="@{/css/books.css}">
+    <link rel="stylesheet" th:href="@{/css/communities.css}">
+    <script th:src="@{/js/auth.js}" defer></script>
+    <script th:inline="javascript">
+        window.communityId = [[${communityId}]];
+        window.communityAuthenticated = [[${isAuthenticated}]];
+    </script>
+    <script th:src="@{/js/community-detail.js}" defer></script>
+</head>
+
+<body>
+
+<div th:replace="~{fragments/header :: header(${isAuthenticated})}"></div>
+
+<main class="community-detail-page">
+
+    <a th:href="@{/communities}" class="community-back-link">
+        ← Topluluklara Geri Dön
+    </a>
+
+    <div id="communityDetailLoading" class="community-state">
+        <div class="community-loader"></div>
+        <p>Topluluk bilgileri yükleniyor...</p>
+    </div>
+
+    <div id="communityDetailContent" hidden>
+
+        <section class="community-detail-hero">
+
+            <div class="community-detail-cover" id="communityDetailCover">
+                📚
+            </div>
+
+            <div class="community-detail-information">
+                <span id="communityDetailVisibility" class="community-visibility-badge"></span>
+                <h1 id="communityDetailName"></h1>
+                <p id="communityDetailDescription"></p>
+
+                <div class="community-detail-meta">
+                    <span id="communityDetailCreator"></span>
+                    <span id="communityDetailMemberCount"></span>
+                </div>
+
+                <div class="community-detail-actions" id="communityDetailActions"></div>
+            </div>
+
+        </section>
+
+        <section class="community-coming-section">
+            <div>
+                <span class="community-eyebrow">OKUMA YOLCULUĞU</span>
+                <h2>Bu toplulukta neler olacak?</h2>
+                <p>
+                    Topluluk üyeleri kitap önerilerinde bulunabilecek,
+                    birlikte okunacak kitapları oylayabilecek ve
+                    okudukları kitaplar hakkında sohbet edebilecek.
+                </p>
+            </div>
+
+            <div class="community-coming-grid">
+                <article>
+                    <span>📖</span>
+                    <h3>Kitap Önerileri</h3>
+                    <p>Üyeler sevdikleri kitapları topluluğa önerebilecek.</p>
+                </article>
+
+                <article>
+                    <span>🗳️</span>
+                    <h3>Kitap Oylamaları</h3>
+                    <p>Birlikte okunacak kitabı topluluk üyeleri seçecek.</p>
+                </article>
+
+                <article>
+                    <span>💬</span>
+                    <h3>Kitap Sohbetleri</h3>
+                    <p>Okuduklarınız hakkında fikirlerinizi paylaşabileceksiniz.</p>
+                </article>
+            </div>
+        </section>
+
+    </div>
+
+    <div id="communityDetailError" class="community-error" hidden></div>
+
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>

@@ -36,6 +36,7 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+
         CookieCsrfTokenRepository csrfRepository = CookieCsrfTokenRepository.withHttpOnlyFalse();
         csrfRepository.setCookieCustomizer(cookie -> cookie.secure(cookieSecure));
 
@@ -74,15 +75,23 @@ public class SecurityConfig {
                                 "/swagger-ui.html",
                                 "/v3/api-docs/**"
                         ).permitAll()
+
+                        .requestMatchers("/communities/new").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/communities", "/communities/*").permitAll()
+
+                        .requestMatchers(HttpMethod.GET, "/api/communities", "/api/communities/*").permitAll()
+
                         .requestMatchers(HttpMethod.GET, "/shares").permitAll()
                         .requestMatchers("/shares/**").authenticated()
+
                         .requestMatchers("/books/new").authenticated()
                         .requestMatchers("/books/*/edit").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/book-reviews/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/books/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/book-reviews/**").permitAll()
                         .requestMatchers("/books/**").authenticated()
+
                         .requestMatchers("/api/users").hasRole("ADMIN")
+
                         .anyRequest().authenticated())
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterAfter(new CsrfCookieFilter(), BasicAuthenticationFilter.class);
@@ -96,6 +105,7 @@ public class SecurityConfig {
     }
 
     private static final class CsrfCookieFilter extends OncePerRequestFilter {
+
         @Override
         protected void doFilterInternal(
                 HttpServletRequest request,
@@ -103,9 +113,11 @@ public class SecurityConfig {
                 FilterChain filterChain) throws ServletException, IOException {
 
             CsrfToken csrfToken = (CsrfToken) request.getAttribute(CsrfToken.class.getName());
+
             if (csrfToken != null) {
                 csrfToken.getToken();
             }
+
             filterChain.doFilter(request, response);
         }
     }

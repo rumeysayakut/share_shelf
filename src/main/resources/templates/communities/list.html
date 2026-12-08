@@ -1,0 +1,106 @@
+
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kitap Toplulukları | ShareShelf</title>
+    <link rel="stylesheet" th:href="@{/css/books.css}">
+    <link rel="stylesheet" th:href="@{/css/communities.css}">
+    <script th:src="@{/js/auth.js}" defer></script>
+    <script th:src="@{/js/communities.js}" defer></script>
+</head>
+
+<body>
+
+<div th:replace="~{fragments/header :: header(${isAuthenticated})}"></div>
+
+<main class="communities-page">
+
+    <section class="communities-hero">
+        <div class="communities-hero-content">
+            <span class="community-eyebrow">SHARESHELF OKUMA TOPLULUKLARI</span>
+            <h1>Kitapların etrafında<br>bir araya gelelim.</h1>
+            <p>
+                Aynı kitapları seven insanlarla tanış, yeni kitaplar keşfet
+                ve okudukların hakkında fikirlerini paylaş.
+            </p>
+
+            <a th:if="${isAuthenticated}"
+               th:href="@{/communities/new}"
+               class="community-primary-button">
+                + Topluluk Oluştur
+            </a>
+
+            <a th:unless="${isAuthenticated}"
+               th:href="@{/login}"
+               class="community-primary-button">
+                Topluluk Oluşturmak İçin Giriş Yap
+            </a>
+        </div>
+
+        <div class="communities-hero-decoration">📚</div>
+    </section>
+
+    <section class="communities-content">
+
+        <div class="community-section-heading">
+            <div>
+                <span class="community-eyebrow">KEŞFET</span>
+                <h2>Kitap toplulukları</h2>
+                <p>İlgi alanına uygun bir topluluk bul ve aramıza katıl.</p>
+            </div>
+
+            <a th:if="${isAuthenticated}"
+               th:href="@{/communities/new}"
+               class="community-outline-button">
+                + Yeni Topluluk
+            </a>
+        </div>
+
+        <div class="community-search">
+            <span>⌕</span>
+            <input type="search"
+                   id="communitySearch"
+                   placeholder="Topluluk adı veya açıklaması ara...">
+        </div>
+
+        <div class="community-filter-row">
+            <span id="communityCount">Topluluklar yükleniyor...</span>
+
+            <select id="communityVisibilityFilter">
+                <option value="ALL">Tüm topluluklar</option>
+                <option value="PUBLIC">Herkese açık</option>
+            </select>
+        </div>
+
+        <div id="communityLoading" class="community-state">
+            <div class="community-loader"></div>
+            <p>Topluluklar yükleniyor...</p>
+        </div>
+
+        <div id="communityGrid" class="community-grid"></div>
+
+        <div id="communityEmpty" class="community-state" hidden>
+            <div class="community-empty-icon">📚</div>
+            <h3>Henüz topluluk bulunmuyor</h3>
+            <p>İlk topluluğu oluşturarak ShareShelf okuma topluluğunu başlatabilirsin.</p>
+        </div>
+
+        <div id="communitySearchEmpty" class="community-state" hidden>
+            <div class="community-empty-icon">🔎</div>
+            <h3>Aradığın topluluk bulunamadı</h3>
+            <p>Farklı bir topluluk adı deneyebilirsin.</p>
+        </div>
+
+        <div id="communityError" class="community-error" hidden></div>
+
+    </section>
+
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>

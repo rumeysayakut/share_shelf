@@ -1,0 +1,116 @@
+
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Topluluk Oluştur | ShareShelf</title>
+    <link rel="stylesheet" th:href="@{/css/books.css}">
+    <link rel="stylesheet" th:href="@{/css/communities.css}">
+    <script th:src="@{/js/auth.js}" defer></script>
+    <script th:src="@{/js/community-create.js}" defer></script>
+</head>
+
+<body>
+
+<div th:replace="~{fragments/header :: header(${isAuthenticated})}"></div>
+
+<main class="community-form-page">
+
+    <a th:href="@{/communities}" class="community-back-link">
+        ← Topluluklara Geri Dön
+    </a>
+
+    <section class="community-form-card">
+
+        <div class="community-form-heading">
+            <span class="community-eyebrow">YENİ BİR BAŞLANGIÇ</span>
+            <h1>Topluluğunu oluştur</h1>
+            <p>
+                Benzer kitap zevklerine sahip insanları bir araya getir.
+                Okuma yolculuğunuzu birlikte şekillendirin.
+            </p>
+        </div>
+
+        <form id="communityCreateForm">
+
+            <div class="community-form-group">
+                <label for="communityName">Topluluk adı</label>
+                <input type="text"
+                       id="communityName"
+                       name="name"
+                       maxlength="100"
+                       placeholder="Örn. Dünya Klasikleri Kulübü"
+                       required>
+                <small>Topluluğunu en iyi anlatan ismi seç.</small>
+            </div>
+
+            <div class="community-form-group">
+                <label for="communityDescription">Topluluk açıklaması</label>
+                <textarea id="communityDescription"
+                          name="description"
+                          rows="5"
+                          maxlength="1000"
+                          placeholder="Topluluğunuzun amacı, ilgi alanları ve okuma alışkanlıkları hakkında bilgi ver..."
+                          required></textarea>
+            </div>
+
+            <div class="community-form-group">
+                <label for="communityCoverImage">Kapak görseli bağlantısı</label>
+                <input type="url"
+                       id="communityCoverImage"
+                       name="coverImageUrl"
+                       placeholder="https://example.com/image.jpg">
+                <small>İsteğe bağlı. Bir görsel bağlantısı ekleyebilirsin.</small>
+            </div>
+
+            <div class="community-form-group">
+                <label>Topluluk gizliliği</label>
+
+                <div class="visibility-options">
+
+                    <label class="visibility-option">
+                        <input type="radio"
+                               name="visibility"
+                               value="PUBLIC"
+                               checked>
+
+                        <span class="visibility-option-content">
+                            <strong>🌍 Herkese açık</strong>
+                            <small>Herkes topluluğu görebilir ve doğrudan katılabilir.</small>
+                        </span>
+                    </label>
+
+                    <label class="visibility-option">
+                        <input type="radio"
+                               name="visibility"
+                               value="PRIVATE">
+
+                        <span class="visibility-option-content">
+                            <strong>🔒 Özel</strong>
+                            <small>Topluluk herkese açık listede görünmez.</small>
+                        </span>
+                    </label>
+
+                </div>
+            </div>
+
+            <div id="communityCreateError" class="community-form-error" hidden></div>
+
+            <button type="submit"
+                    id="communityCreateButton"
+                    class="community-primary-button community-submit-button">
+                Topluluğu Oluştur
+            </button>
+
+        </form>
+
+    </section>
+
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>
