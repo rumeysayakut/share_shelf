@@ -17,5 +17,5 @@ public interface CommunityPollVoteRepository
 
     List<CommunityPollVote> findAllByPollId(Long pollId);
 
-    long countByPollIdAndSuggestionId(Long pollId, Long suggestionId);
+    long countByPollIdAndOptionId(Long pollId, Long optionId);
 }

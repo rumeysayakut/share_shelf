@@ -21,31 +21,6 @@ public class CommunityActivityController {
 
     private final CommunityActivityService activityService;
 
-    @GetMapping("/suggestions")
-    public ResponseEntity<List<CommunityBookSuggestionResponseDto>> getSuggestions(
-            @PathVariable Long communityId,
-            @AuthenticationPrincipal User currentUser) {
-
-        return ResponseEntity.ok(
-                activityService.getSuggestions(communityId, currentUser)
-        );
-    }
-
-    @PostMapping("/suggestions")
-    public ResponseEntity<CommunityBookSuggestionResponseDto> createSuggestion(
-            @PathVariable Long communityId,
-            @Valid @RequestBody CommunityBookSuggestionRequestDto request,
-            @AuthenticationPrincipal User currentUser) {
-
-        return ResponseEntity.status(HttpStatus.CREATED).body(
-                activityService.createSuggestion(
-                        communityId,
-                        request,
-                        currentUser
-                )
-        );
-    }
-
     @GetMapping("/polls")
     public ResponseEntity<List<CommunityBookPollResponseDto>> getPolls(
             @PathVariable Long communityId,
@@ -111,5 +86,35 @@ public class CommunityActivityController {
                         currentUser
                 )
         );
+    }
+
+    @PutMapping("/members/{userId}/admin")
+    public ResponseEntity<Void> appointAdmin(
+            @PathVariable Long communityId,
+            @PathVariable Long userId,
+            @AuthenticationPrincipal User currentUser) {
+
+        activityService.appointAdmin(
+                communityId,
+                userId,
+                currentUser
+        );
+
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/members/{userId}/admin")
+    public ResponseEntity<Void> removeAdmin(
+            @PathVariable Long communityId,
+            @PathVariable Long userId,
+            @AuthenticationPrincipal User currentUser) {
+
+        activityService.removeAdmin(
+                communityId,
+                userId,
+                currentUser
+        );
+
+        return ResponseEntity.noContent().build();
     }
 }

@@ -31,9 +31,13 @@ public class CommunityPollVote {
     @JoinColumn(name = "poll_id", nullable = false)
     private CommunityBookPoll poll;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "suggestion_id", nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "suggestion_id")
     private CommunityBookSuggestion suggestion;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "option_id")
+    private CommunityPollOption option;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id", nullable = false)

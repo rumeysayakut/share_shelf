@@ -23,6 +23,7 @@ public class CommunityActivityService {
     private final CommunityMemberRepository communityMemberRepository;
     private final CommunityBookSuggestionRepository suggestionRepository;
     private final CommunityBookPollRepository pollRepository;
+    private final CommunityPollOptionRepository optionRepository;
     private final CommunityPollVoteRepository voteRepository;
     private final CommunityMessageRepository messageRepository;
 
@@ -48,10 +49,8 @@ public class CommunityActivityService {
 
         checkMembership(communityId, currentUser);
 
-        Community community = findCommunity(communityId);
-
         CommunityBookSuggestion suggestion = CommunityBookSuggestion.builder()
-                .community(community)
+                .community(findCommunity(communityId))
                 .suggestedBy(currentUser)
                 .title(request.getTitle().trim())
                 .author(request.getAuthor().trim())
@@ -59,9 +58,7 @@ public class CommunityActivityService {
                 .reason(clean(request.getReason()))
                 .build();
 
-        return toSuggestionResponse(
-                suggestionRepository.save(suggestion)
-        );
+        return toSuggestionResponse(suggestionRepository.save(suggestion));
     }
 
     @Transactional(readOnly = true)
@@ -85,23 +82,33 @@ public class CommunityActivityService {
             User currentUser) {
 
         checkMembership(communityId, currentUser);
+        checkPollManager(communityId, currentUser);
 
-        if (request.getStartsAt().isAfter(request.getEndsAt())
-                || request.getStartsAt().isEqual(request.getEndsAt())) {
+        if (!request.getStartsAt().isBefore(request.getEndsAt())) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Oylama bitiş tarihi başlangıç tarihinden sonra olmalıdır."
             );
         }
 
-        boolean hasSuggestions = !suggestionRepository
-                .findAllByCommunityIdOrderByCreatedAtDesc(communityId)
-                .isEmpty();
-
-        if (!hasSuggestions) {
+        if (!request.getEndsAt().isAfter(LocalDateTime.now())) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Oylama başlatmadan önce topluluğa kitap önerilmelidir."
+                    "Oylama bitiş tarihi gelecekte olmalıdır."
+            );
+        }
+
+        boolean hasOverlappingPoll = pollRepository
+                .existsByCommunityIdAndStartsAtLessThanAndEndsAtGreaterThan(
+                        communityId,
+                        request.getEndsAt(),
+                        request.getStartsAt()
+                );
+
+        if (hasOverlappingPoll) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Bu tarihler arasında zaten bir oylama bulunuyor."
             );
         }
 
@@ -114,6 +121,17 @@ public class CommunityActivityService {
                 .build();
 
         CommunityBookPoll savedPoll = pollRepository.save(poll);
+
+        List<CommunityPollOption> options = request.getBooks()
+                .stream()
+                .map(book -> CommunityPollOption.builder()
+                        .poll(savedPoll)
+                        .title(book.getTitle().trim())
+                        .author(book.getAuthor().trim())
+                        .build())
+                .toList();
+
+        optionRepository.saveAll(options);
 
         return toPollResponse(savedPoll, currentUser);
     }
@@ -143,14 +161,11 @@ public class CommunityActivityService {
             );
         }
 
-        CommunityBookSuggestion suggestion = suggestionRepository
-                .findByIdAndCommunityId(
-                        request.getSuggestionId(),
-                        communityId
-                )
+        CommunityPollOption option = optionRepository
+                .findByIdAndPollId(request.getOptionId(), pollId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
-                        "Kitap önerisi bulunamadı."
+                        "Oylama seçeneği bulunamadı."
                 ));
 
         CommunityPollVote vote = voteRepository
@@ -160,7 +175,7 @@ public class CommunityActivityService {
                         .user(currentUser)
                         .build());
 
-        vote.setSuggestion(suggestion);
+        vote.setOption(option);
         voteRepository.save(vote);
 
         return toPollResponse(poll, currentUser);
@@ -198,11 +213,109 @@ public class CommunityActivityService {
         return toMessageResponse(messageRepository.save(message));
     }
 
-    private CommunityResponseDtoPlaceholder unusedPlaceholder() {
-        return null;
+    @Transactional
+    public void appointAdmin(
+            Long communityId,
+            Long userId,
+            User currentUser) {
+
+        checkMembership(communityId, currentUser);
+
+        CommunityMember ownerMembership = findActiveMembership(
+                communityId,
+                currentUser.getId()
+        );
+
+        if (ownerMembership.getRole() != CommunityMemberRole.OWNER) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Yalnızca topluluk sahibi yönetici atayabilir."
+            );
+        }
+
+        CommunityMember targetMembership = findActiveMembership(
+                communityId,
+                userId
+        );
+
+        if (targetMembership.getRole() == CommunityMemberRole.OWNER) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Topluluk sahibi yönetici olarak değiştirilemez."
+            );
+        }
+
+        targetMembership.setRole(CommunityMemberRole.ADMIN);
+        communityMemberRepository.save(targetMembership);
+    }
+
+    @Transactional
+    public void removeAdmin(
+            Long communityId,
+            Long userId,
+            User currentUser) {
+
+        checkMembership(communityId, currentUser);
+
+        CommunityMember ownerMembership = findActiveMembership(
+                communityId,
+                currentUser.getId()
+        );
+
+        if (ownerMembership.getRole() != CommunityMemberRole.OWNER) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Yalnızca topluluk sahibi yönetici yetkisini kaldırabilir."
+            );
+        }
+
+        CommunityMember targetMembership = findActiveMembership(
+                communityId,
+                userId
+        );
+
+        if (targetMembership.getRole() != CommunityMemberRole.ADMIN) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Bu üye yönetici değil."
+            );
+        }
+
+        targetMembership.setRole(CommunityMemberRole.MEMBER);
+        communityMemberRepository.save(targetMembership);
+    }
+
+    private void checkPollManager(Long communityId, User currentUser) {
+
+        CommunityMember membership = findActiveMembership(
+                communityId,
+                currentUser.getId()
+        );
+
+        if (membership.getRole() != CommunityMemberRole.OWNER
+                && membership.getRole() != CommunityMemberRole.ADMIN) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Oylama oluşturmak için topluluk sahibi veya yöneticisi olmalısınız."
+            );
+        }
+    }
+
+    private CommunityMember findActiveMembership(
+            Long communityId,
+            Long userId) {
+
+        return communityMemberRepository
+                .findByCommunityIdAndUserId(communityId, userId)
+                .filter(member -> member.getLeftAt() == null)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Aktif topluluk üyesi bulunamadı."
+                ));
     }
 
     private Community findCommunity(Long communityId) {
+
         return communityRepository.findByIdAndDeletedAtIsNull(communityId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
@@ -211,6 +324,7 @@ public class CommunityActivityService {
     }
 
     private void checkMembership(Long communityId, User currentUser) {
+
         if (currentUser == null || currentUser.getId() == null) {
             throw new ResponseStatusException(
                     HttpStatus.UNAUTHORIZED,
@@ -257,43 +371,31 @@ public class CommunityActivityService {
             CommunityBookPoll poll,
             User currentUser) {
 
-        List<CommunityBookSuggestion> suggestions =
-                suggestionRepository
-                        .findAllByCommunityIdOrderByCreatedAtDesc(
-                                poll.getCommunity().getId()
-                        );
-
-        List<CommunityPollOptionResponseDto> options = suggestions
-                .stream()
-                .map(suggestion -> CommunityPollOptionResponseDto.builder()
-                        .suggestionId(suggestion.getId())
-                        .title(suggestion.getTitle())
-                        .author(suggestion.getAuthor())
-                        .coverImageUrl(suggestion.getCoverImageUrl())
-                        .suggestedByName(
-                                suggestion.getSuggestedBy().getFirstName()
-                                        + " "
-                                        + suggestion.getSuggestedBy().getLastName()
-                        )
-                        .voteCount(voteRepository.countByPollIdAndSuggestionId(
-                                poll.getId(),
-                                suggestion.getId()
-                        ))
-                        .currentUserVote(
-                                voteRepository.findByPollIdAndUserId(
-                                        poll.getId(),
-                                        currentUser.getId()
-                                ).map(vote -> vote.getSuggestion().getId()
-                                        .equals(suggestion.getId()))
-                                        .orElse(false)
-                        )
-                        .build())
-                .toList();
+        List<CommunityPollOption> pollOptions =
+                optionRepository.findAllByPollIdOrderByCreatedAtAsc(poll.getId());
 
         Long currentUserVoteId = voteRepository
                 .findByPollIdAndUserId(poll.getId(), currentUser.getId())
-                .map(vote -> vote.getSuggestion().getId())
+                .map(vote -> vote.getOption() != null
+                        ? vote.getOption().getId()
+                        : null)
                 .orElse(null);
+
+        List<CommunityPollOptionResponseDto> options = pollOptions
+                .stream()
+                .map(option -> CommunityPollOptionResponseDto.builder()
+                        .optionId(option.getId())
+                        .title(option.getTitle())
+                        .author(option.getAuthor())
+                        .voteCount(voteRepository.countByPollIdAndOptionId(
+                                poll.getId(),
+                                option.getId()
+                        ))
+                        .currentUserVote(
+                                option.getId().equals(currentUserVoteId)
+                        )
+                        .build())
+                .toList();
 
         LocalDateTime now = LocalDateTime.now();
         boolean active = !now.isBefore(poll.getStartsAt())
@@ -332,6 +434,7 @@ public class CommunityActivityService {
     }
 
     private String clean(String value) {
+
         if (value == null || value.isBlank()) {
             return null;
         }

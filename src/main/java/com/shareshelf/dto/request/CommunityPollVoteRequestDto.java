@@ -10,5 +10,5 @@ import lombok.Setter;
 public class CommunityPollVoteRequestDto {
 
     @NotNull(message = "Bir kitap seçmelisiniz.")
-    private Long suggestionId;
+    private Long optionId;
 }
