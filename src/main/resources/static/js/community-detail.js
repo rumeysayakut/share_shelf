@@ -131,6 +131,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 "community-primary-button",
                 "Katılmak İçin Giriş Yap"
             );
+
             loginLink.href = "/login";
             actions.appendChild(loginLink);
             return;
@@ -160,6 +161,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         `/api/communities/${communityId}/join`,
                         "POST"
                     );
+
                     window.location.reload();
                 } catch (error) {
                     showError(error.message);
@@ -203,18 +205,15 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (tab.dataset.tab === "polls") {
                     loadPolls();
                 }
-
-                if (tab.dataset.tab === "suggestions") {
-                    loadSuggestions();
-                }
             });
         });
     }
 
     async function loadAllActivities() {
         setupTabs();
+        createPollBookInput();
+
         await Promise.all([
-            loadSuggestions(),
             loadPolls(),
             loadMessages()
         ]);
@@ -232,95 +231,63 @@ document.addEventListener("DOMContentLoaded", () => {
         }, 5000);
     }
 
-    async function loadSuggestions() {
-        const list = document.getElementById("suggestionsList");
-        const empty = document.getElementById("suggestionsEmpty");
+    function createPollBookInput() {
+        const container = document.getElementById("pollBooksContainer");
+        const addButton = document.getElementById("addPollBookButton");
 
-        try {
-            const suggestions = await request(
-                `/api/communities/${communityId}/suggestions`
+        container.replaceChildren();
+
+        function addBook() {
+            const bookItem = createElement("div", "poll-book-item");
+            const fields = createElement("div", "poll-book-fields");
+
+            const titleLabel = createElement("label", "", "Kitap adı");
+            const titleInput = document.createElement("input");
+            titleInput.type = "text";
+            titleInput.maxLength = 200;
+            titleInput.placeholder = "Kitabın adını yaz";
+            titleInput.required = true;
+            titleInput.className = "poll-book-title";
+
+            const authorLabel = createElement("label", "", "Yazar");
+            const authorInput = document.createElement("input");
+            authorInput.type = "text";
+            authorInput.maxLength = 150;
+            authorInput.placeholder = "Yazarın adını yaz";
+            authorInput.required = true;
+            authorInput.className = "poll-book-author";
+
+            titleLabel.appendChild(titleInput);
+            authorLabel.appendChild(authorInput);
+
+            fields.appendChild(titleLabel);
+            fields.appendChild(authorLabel);
+
+            const removeButton = createElement(
+                "button",
+                "poll-book-remove",
+                "Kaldır"
             );
 
-            list.replaceChildren();
-            empty.hidden = suggestions.length > 0;
-
-            suggestions.forEach(suggestion => {
-                const card = createElement("article", "suggestion-card");
-
-                if (suggestion.coverImageUrl) {
-                    const image = document.createElement("img");
-                    image.src = suggestion.coverImageUrl;
-                    image.alt = suggestion.title;
-                    image.className = "suggestion-cover";
-                    card.appendChild(image);
+            removeButton.type = "button";
+            removeButton.addEventListener("click", () => {
+                if (container.children.length > 1) {
+                    bookItem.remove();
                 } else {
-                    card.appendChild(createElement(
-                        "div",
-                        "suggestion-cover suggestion-cover-placeholder",
-                        "📖"
-                    ));
+                    titleInput.value = "";
+                    authorInput.value = "";
                 }
-
-                const details = createElement("div", "suggestion-details");
-                details.appendChild(createElement("h3", "", suggestion.title));
-                details.appendChild(createElement(
-                    "p",
-                    "suggestion-author",
-                    suggestion.author
-                ));
-
-                if (suggestion.reason) {
-                    details.appendChild(createElement(
-                        "p",
-                        "suggestion-reason",
-                        suggestion.reason
-                    ));
-                }
-
-                details.appendChild(createElement(
-                    "span",
-                    "suggestion-owner",
-                    `Öneren: ${suggestion.suggestedByName}`
-                ));
-
-                card.appendChild(details);
-                list.appendChild(card);
             });
-        } catch (error) {
-            showError(error.message);
+
+            bookItem.appendChild(fields);
+            bookItem.appendChild(removeButton);
+            container.appendChild(bookItem);
         }
+
+        addBook();
+
+        addButton.onclick = addBook;
     }
-
-    document.getElementById("suggestionForm").addEventListener(
-        "submit",
-        async event => {
-            event.preventDefault();
-
-            const button = event.currentTarget.querySelector("button");
-            button.disabled = true;
-
-            try {
-                await request(
-                    `/api/communities/${communityId}/suggestions`,
-                    "POST",
-                    {
-                        title: document.getElementById("suggestionTitle").value.trim(),
-                        author: document.getElementById("suggestionAuthor").value.trim(),
-                        coverImageUrl: document.getElementById("suggestionCover").value.trim() || null,
-                        reason: document.getElementById("suggestionReason").value.trim() || null
-                    }
-                );
-
-                event.currentTarget.reset();
-                showMessage("suggestionFormMessage", "Kitap önerin eklendi.");
-                await loadSuggestions();
-            } catch (error) {
-                showMessage("suggestionFormMessage", error.message, true);
-            } finally {
-                button.disabled = false;
-            }
-        }
-    );
 
     async function loadPolls() {
         const list = document.getElementById("pollsList");
@@ -342,10 +309,17 @@ document.addEventListener("DOMContentLoaded", () => {
                     : "Aylık Kitap Oylaması";
 
                 card.appendChild(createElement("h3", "poll-title", title));
+
                 card.appendChild(createElement(
                     "p",
                     "poll-date",
                     `${formatDate(poll.startsAt)} – ${formatDate(poll.endsAt)}`
+                ));
+
+                card.appendChild(createElement(
+                    "p",
+                    "poll-creator",
+                    `Oluşturan: ${poll.createdByName}`
                 ));
 
                 card.appendChild(createElement(
@@ -358,8 +332,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 poll.options.forEach(option => {
                     const optionCard = createElement("div", "poll-option");
-
                     const optionInfo = createElement("div", "poll-option-info");
+
                     optionInfo.appendChild(createElement(
                         "strong",
                         "",
@@ -368,11 +342,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
                     optionInfo.appendChild(createElement(
                         "span",
-                        "",
+                        "poll-vote-count",
                         `${option.voteCount} oy`
                     ));
-
-                    optionCard.appendChild(optionInfo);
 
                     const voteButton = createElement(
                         "button",
@@ -392,7 +364,7 @@ document.addEventListener("DOMContentLoaded", () => {
                             await request(
                                 `/api/communities/${communityId}/polls/${poll.id}/votes`,
                                 "POST",
-                                { suggestionId: option.suggestionId }
+                                { optionId: option.optionId }
                             );
 
                             await loadPolls();
@@ -402,6 +374,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         }
                     });
 
+                    optionCard.appendChild(optionInfo);
                     optionCard.appendChild(voteButton);
                     options.appendChild(optionCard);
                 });
@@ -419,7 +392,36 @@ document.addEventListener("DOMContentLoaded", () => {
         async event => {
             event.preventDefault();
 
-            const button = event.currentTarget.querySelector("button");
+            const form = event.currentTarget;
+            const button = form.querySelector('button[type="submit"]');
+            const bookItems = document.querySelectorAll(".poll-book-item");
+
+            const books = Array.from(bookItems).map(item => ({
+                title: item.querySelector(".poll-book-title").value.trim(),
+                author: item.querySelector(".poll-book-author").value.trim()
+            }));
+
+            if (books.length === 0 || books.some(book => !book.title || !book.author)) {
+                showMessage(
+                    "pollFormMessage",
+                    "Her kitap için kitap adı ve yazar bilgisi girmelisin.",
+                    true
+                );
+                return;
+            }
+
+            const startsAt = document.getElementById("pollStartsAt").value;
+            const endsAt = document.getElementById("pollEndsAt").value;
+
+            if (!startsAt || !endsAt || startsAt >= endsAt) {
+                showMessage(
+                    "pollFormMessage",
+                    "Bitiş tarihi başlangıç tarihinden sonra olmalıdır.",
+                    true
+                );
+                return;
+            }
+
             button.disabled = true;
 
             try {
@@ -428,12 +430,20 @@ document.addEventListener("DOMContentLoaded", () => {
                     "POST",
                     {
                         period: document.getElementById("pollPeriod").value,
-                        startsAt: document.getElementById("pollStartsAt").value,
-                        endsAt: document.getElementById("pollEndsAt").value
+                        startsAt,
+                        endsAt,
+                        books
                     }
                 );
 
-                showMessage("pollFormMessage", "Oylama oluşturuldu.");
+                form.reset();
+                createPollBookInput();
+
+                showMessage(
+                    "pollFormMessage",
+                    "Oylama başarıyla oluşturuldu."
+                );
+
                 await loadPolls();
             } catch (error) {
                 showMessage("pollFormMessage", error.message, true);
@@ -445,7 +455,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     async function loadMessages() {
         const list = document.getElementById("communityMessages");
-        const shouldScroll = list.scrollHeight - list.scrollTop <= list.clientHeight + 100;
+        const shouldScroll =
+            list.scrollHeight - list.scrollTop <= list.clientHeight + 100;
 
         try {
             const messages = await request(
@@ -471,6 +482,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 ));
 
                 item.appendChild(header);
+
                 item.appendChild(createElement(
                     "p",
                     "chat-message-content",
@@ -495,7 +507,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const input = document.getElementById("communityMessageInput");
             const button = event.currentTarget.querySelector("button");
-
             const message = input.value.trim();
 
             if (!message) {
