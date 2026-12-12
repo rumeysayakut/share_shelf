@@ -98,25 +98,10 @@ public class CommunityActivityService {
             );
         }
 
-        boolean hasOverlappingPoll = pollRepository
-                .existsByCommunityIdAndPeriodAndStartsAtLessThanAndEndsAtGreaterThan(
-                        communityId,
-                        request.getPeriod(),
-                        request.getEndsAt(),
-                        request.getStartsAt()
-                );
-        
-        if (hasOverlappingPoll) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Bu tarihler arasında zaten bir oylama bulunuyor."
-            );
-        }
-
         CommunityBookPoll poll = CommunityBookPoll.builder()
                 .community(findCommunity(communityId))
                 .createdBy(currentUser)
-                .period(request.getPeriod())
+                .title(request.getTitle().trim())
                 .startsAt(request.getStartsAt())
                 .endsAt(request.getEndsAt())
                 .build();
@@ -404,7 +389,7 @@ public class CommunityActivityService {
 
         return CommunityBookPollResponseDto.builder()
                 .id(poll.getId())
-                .period(poll.getPeriod())
+                .title(poll.getTitle())
                 .startsAt(poll.getStartsAt())
                 .endsAt(poll.getEndsAt())
                 .createdByName(

@@ -1,10 +1,11 @@
 
 package com.shareshelf.dto.request;
 
-import com.shareshelf.entity.CommunityPollPeriod;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -15,8 +16,9 @@ import java.util.List;
 @Setter
 public class CommunityBookPollRequestDto {
 
-    @NotNull(message = "Oylama dönemi seçilmelidir.")
-    private CommunityPollPeriod period;
+    @NotBlank(message = "Oylama başlığı boş bırakılamaz.")
+    @Size(max = 200, message = "Oylama başlığı en fazla 200 karakter olabilir.")
+    private String title;
 
     @NotNull(message = "Başlangıç tarihi gereklidir.")
     private LocalDateTime startsAt;

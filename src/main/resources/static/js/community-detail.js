@@ -304,11 +304,11 @@ document.addEventListener("DOMContentLoaded", () => {
             polls.forEach(poll => {
                 const card = createElement("article", "poll-card");
 
-                const title = poll.period === "WEEKLY"
-                    ? "Haftalık Kitap Oylaması"
-                    : "Aylık Kitap Oylaması";
-
-                card.appendChild(createElement("h3", "poll-title", title));
+                card.appendChild(createElement(
+                    "h3",
+                    "poll-title",
+                    poll.title
+                ));
 
                 card.appendChild(createElement(
                     "p",
@@ -410,6 +410,17 @@ document.addEventListener("DOMContentLoaded", () => {
                 return;
             }
 
+            const title = document.getElementById("pollTitle").value.trim();
+
+            if (!title) {
+                showMessage(
+                    "pollFormMessage",
+                    "Oylama başlığı girmelisin.",
+                    true
+                );
+                return;
+            }
+
             const startsAt = document.getElementById("pollStartsAt").value;
             const endsAt = document.getElementById("pollEndsAt").value;
 
@@ -429,7 +440,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     `/api/communities/${communityId}/polls`,
                     "POST",
                     {
-                        period: document.getElementById("pollPeriod").value,
+                        title,
                         startsAt,
                         endsAt,
                         books

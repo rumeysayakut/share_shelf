@@ -1,7 +1,6 @@
 
 package com.shareshelf.dto.response;
 
-import com.shareshelf.entity.CommunityPollPeriod;
 import lombok.Builder;
 import lombok.Getter;
 
@@ -13,7 +12,7 @@ import java.util.List;
 public class CommunityBookPollResponseDto {
 
     private Long id;
-    private CommunityPollPeriod period;
+    private String title;
     private LocalDateTime startsAt;
     private LocalDateTime endsAt;
     private String createdByName;

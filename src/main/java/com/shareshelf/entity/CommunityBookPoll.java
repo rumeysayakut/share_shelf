@@ -27,9 +27,8 @@ public class CommunityBookPoll {
     @JoinColumn(name = "created_by", nullable = false)
     private User createdBy;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
-    private CommunityPollPeriod period;
+    @Column(nullable = false, length = 200)
+    private String title;
 
     @Column(name = "starts_at", nullable = false)
     private LocalDateTime startsAt;

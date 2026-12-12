@@ -108,12 +108,15 @@
                     <h3>Yeni oylama oluştur</h3>
 
                     <div class="activity-form-grid">
-                        <label>
-                            Oylama türü
-                            <select id="pollPeriod" required>
-                                <option value="WEEKLY">Haftalık kitap</option>
-                                <option value="MONTHLY">Aylık kitap</option>
-                            </select>
+                        <label class="activity-full-width">
+                            Oylama başlığı
+                            <input
+                                type="text"
+                                id="pollTitle"
+                                maxlength="200"
+                                placeholder="Örn. Bu ay hangi kitabı okuyalım?"
+                                required
+                            >
                         </label>
 
                         <label>
