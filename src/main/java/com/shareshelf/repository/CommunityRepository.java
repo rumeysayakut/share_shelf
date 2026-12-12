@@ -1,3 +1,4 @@
+
 package com.shareshelf.repository;
 
 import com.shareshelf.entity.Community;
@@ -12,6 +13,8 @@ public interface CommunityRepository extends JpaRepository<Community, Long> {
     List<Community> findAllByVisibilityAndDeletedAtIsNullOrderByCreatedAtDesc(
             CommunityVisibility visibility
     );
+
+    List<Community> findAllByDeletedAtIsNullOrderByCreatedAtDesc();
 
     Optional<Community> findByIdAndDeletedAtIsNull(Long id);
 }

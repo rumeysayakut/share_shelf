@@ -8,6 +8,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const activities = document.getElementById("communityActivities");
 
     let chatRefreshTimer = null;
+    let currentCommunity = null;
 
     async function request(url, method = "GET", body = null) {
         let token = null;
@@ -64,6 +65,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function showMessage(elementId, message, isError = false) {
         const element = document.getElementById(elementId);
+
+        if (!element) {
+            return;
+        }
+
         element.textContent = message;
         element.classList.toggle("error", isError);
     }
@@ -89,7 +95,16 @@ document.addEventListener("DOMContentLoaded", () => {
         return element;
     }
 
+    function createButton(text, className, onClick) {
+        const button = createElement("button", className, text);
+        button.type = "button";
+        button.addEventListener("click", onClick);
+        return button;
+    }
+
     function renderCommunity(community) {
+        currentCommunity = community;
+
         document.title = `${community.name} | ShareShelf`;
 
         document.getElementById("communityDetailName").textContent =
@@ -124,6 +139,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         actions.replaceChildren();
+        activities.hidden = true;
 
         if (!window.communityAuthenticated) {
             const loginLink = createElement(
@@ -139,44 +155,467 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (community.currentUserMember) {
             activities.hidden = false;
-            loadAllActivities();
+            setupManagement(community);
+            loadAllActivities(community);
             return;
         }
 
+        document.getElementById("communityManagement").hidden = true;
+
         if (community.visibility === "PUBLIC") {
-            const joinButton = createElement(
-                "button",
+            const joinButton = createButton(
+                "Topluluğa Katıl",
                 "community-primary-button",
-                "Topluluğa Katıl"
+                async () => {
+                    joinButton.disabled = true;
+                    joinButton.textContent = "Katılınıyor...";
+
+                    try {
+                        await request(
+                            `/api/communities/${communityId}/join`,
+                            "POST"
+                        );
+
+                        window.location.reload();
+                    } catch (error) {
+                        showError(error.message);
+                        joinButton.disabled = false;
+                        joinButton.textContent = "Topluluğa Katıl";
+                    }
+                }
             );
 
-            joinButton.type = "button";
+            actions.appendChild(joinButton);
+            return;
+        }
 
-            joinButton.addEventListener("click", async () => {
-                joinButton.disabled = true;
-                joinButton.textContent = "Katılınıyor...";
+        const status = community.currentUserJoinRequestStatus;
+
+        if (status === "PENDING") {
+            actions.appendChild(createElement(
+                "p",
+                "activity-private-info",
+                "Katılım isteğin gönderildi. Yönetici onayı bekleniyor."
+            ));
+            return;
+        }
+
+        const requestButton = createButton(
+            status === "REJECTED"
+                ? "Yeniden Katılım İsteği Gönder"
+                : "Katılım İsteği Gönder",
+            "community-primary-button",
+            async () => {
+                requestButton.disabled = true;
+                requestButton.textContent = "İstek gönderiliyor...";
 
                 try {
                     await request(
-                        `/api/communities/${communityId}/join`,
+                        `/api/communities/${communityId}/join-requests`,
                         "POST"
                     );
 
                     window.location.reload();
                 } catch (error) {
                     showError(error.message);
-                    joinButton.disabled = false;
-                    joinButton.textContent = "Topluluğa Katıl";
+                    requestButton.disabled = false;
+                    requestButton.textContent = "Katılım İsteği Gönder";
                 }
-            });
+            }
+        );
 
-            actions.appendChild(joinButton);
-        } else {
-            actions.appendChild(createElement(
-                "p",
-                "activity-private-info",
-                "Bu özel topluluğun içeriklerini görmek için üye olmalısın."
-            ));
+        actions.appendChild(requestButton);
+    }
+
+
+	function setupManagement(community) {
+	    const management = document.getElementById("communityManagement");
+	    const ownerActions = document.getElementById("communityOwnerActions");
+	    const requestsSection = document.getElementById("joinRequestsSection");
+	    const leaveActions = document.getElementById("communityLeaveActions");
+	    const role = community.currentUserRole;
+
+	    const isOwner = role === "OWNER";
+	    const isAdmin = role === "ADMIN";
+	    const canManage = isOwner || isAdmin;
+
+	    management.hidden = !canManage;
+	    ownerActions.hidden = !isOwner;
+	    requestsSection.hidden = !canManage;
+	    leaveActions.hidden = true;
+
+	    if (canManage) {
+	        loadJoinRequests();
+	        loadMembers(community);
+	        setupOwnerActions();
+	    }
+
+	    if (!isOwner) {
+	        actions.appendChild(createButton(
+	            "Topluluktan Ayrıl",
+	            "community-danger-button",
+	            async () => {
+	                if (!window.confirm("Bu topluluktan ayrılmak istediğine emin misin?")) {
+	                    return;
+	                }
+
+	                try {
+	                    await request(
+	                        `/api/communities/${communityId}/leave`,
+	                        "DELETE"
+	                    );
+
+	                    window.location.href = "/communities";
+	                } catch (error) {
+	                    showError(error.message);
+	                }
+	            }
+	        ));
+	    }
+	}
+
+
+    async function loadJoinRequests() {
+        const list = document.getElementById("joinRequestsList");
+        const empty = document.getElementById("joinRequestsEmpty");
+        const count = document.getElementById("pendingRequestCount");
+
+        try {
+            const requests = await request(
+                `/api/communities/${communityId}/join-requests`
+            );
+
+            list.replaceChildren();
+            count.textContent = requests.length;
+
+            empty.hidden = requests.length > 0;
+
+            requests.forEach(joinRequest => {
+                const item = createElement("article", "community-management-item");
+
+                const information = createElement("div", "community-member-info");
+
+                information.appendChild(createElement(
+                    "strong",
+                    "",
+                    `${joinRequest.firstName} ${joinRequest.lastName}`
+                ));
+
+                information.appendChild(createElement(
+                    "span",
+                    "",
+                    `İstek tarihi: ${formatDate(joinRequest.requestedAt)}`
+                ));
+
+                const buttons = createElement("div", "community-member-actions");
+
+                const approveButton = createButton(
+                    "Kabul Et",
+                    "activity-primary-button",
+                    async () => {
+                        approveButton.disabled = true;
+
+                        try {
+                            await request(
+                                `/api/communities/${communityId}/join-requests/${joinRequest.id}/approve`,
+                                "POST"
+                            );
+
+                            await loadJoinRequests();
+                            await loadMembers(currentCommunity);
+                            updateMemberCount();
+                        } catch (error) {
+                            showMessage(
+                                "communityManagementMessage",
+                                error.message,
+                                true
+                            );
+                            approveButton.disabled = false;
+                        }
+                    }
+                );
+
+                const rejectButton = createButton(
+                    "Reddet",
+                    "community-danger-button",
+                    async () => {
+                        rejectButton.disabled = true;
+
+                        try {
+                            await request(
+                                `/api/communities/${communityId}/join-requests/${joinRequest.id}/reject`,
+                                "POST"
+                            );
+
+                            await loadJoinRequests();
+                        } catch (error) {
+                            showMessage(
+                                "communityManagementMessage",
+                                error.message,
+                                true
+                            );
+                            rejectButton.disabled = false;
+                        }
+                    }
+                );
+
+                buttons.append(approveButton, rejectButton);
+                item.append(information, buttons);
+                list.appendChild(item);
+            });
+        } catch (error) {
+            showMessage(
+                "communityManagementMessage",
+                error.message,
+                true
+            );
+        }
+    }
+
+    async function loadMembers(community) {
+        const list = document.getElementById("communityMembersList");
+        const empty = document.getElementById("communityMembersEmpty");
+        const count = document.getElementById("communityMembersCount");
+
+        try {
+            const members = await request(
+                `/api/communities/${communityId}/members`
+            );
+
+            list.replaceChildren();
+            count.textContent = members.length;
+            empty.hidden = members.length > 0;
+
+            members.forEach(member => {
+                const item = createElement("article", "community-management-item");
+                const information = createElement("div", "community-member-info");
+
+                information.appendChild(createElement(
+                    "strong",
+                    "",
+                    `${member.firstName} ${member.lastName}`
+                ));
+
+                const roleNames = {
+                    OWNER: "Topluluk Sahibi",
+                    ADMIN: "Yönetici",
+                    MEMBER: "Üye"
+                };
+
+                information.appendChild(createElement(
+                    "span",
+                    `community-role-badge ${member.role.toLowerCase()}`,
+                    roleNames[member.role] || "Üye"
+                ));
+
+                const actions = createElement("div", "community-member-actions");
+
+                if (community.currentUserRole === "OWNER"
+                    && member.role !== "OWNER") {
+
+                    if (member.role === "MEMBER") {
+                        actions.appendChild(createButton(
+                            "Yönetici Yap",
+                            "activity-secondary-button",
+                            () => changeAdminRole(member.userId, true)
+                        ));
+                    }
+
+                    if (member.role === "ADMIN") {
+                        actions.appendChild(createButton(
+                            "Yöneticiliği Kaldır",
+                            "community-danger-button",
+                            () => changeAdminRole(member.userId, false)
+                        ));
+                    }
+                }
+
+                item.append(information, actions);
+                list.appendChild(item);
+            });
+        } catch (error) {
+            showMessage(
+                "communityManagementMessage",
+                error.message,
+                true
+            );
+        }
+    }
+
+    async function changeAdminRole(userId, appoint) {
+        const message = appoint
+            ? "Bu üyeyi yönetici yapmak istiyor musun?"
+            : "Bu üyenin yöneticilik yetkisini kaldırmak istiyor musun?";
+
+        if (!window.confirm(message)) {
+            return;
+        }
+
+        try {
+            const method = appoint ? "PUT" : "DELETE";
+
+            await request(
+                `/api/communities/${communityId}/members/${userId}/admin`,
+                method
+            );
+
+            showMessage(
+                "communityManagementMessage",
+                appoint
+                    ? "Üye yönetici olarak atandı."
+                    : "Yöneticilik yetkisi kaldırıldı."
+            );
+
+            await loadMembers(currentCommunity);
+        } catch (error) {
+            showMessage(
+                "communityManagementMessage",
+                error.message,
+                true
+            );
+        }
+    }
+
+    function setupOwnerActions() {
+        const editButton = document.getElementById("editCommunityButton");
+        const deleteButton = document.getElementById("deleteCommunityButton");
+        const formContainer = document.getElementById("communityEditFormContainer");
+        const form = document.getElementById("communityEditForm");
+        const cancelButton = document.getElementById("cancelCommunityEditButton");
+
+        editButton.onclick = () => {
+            document.getElementById("editCommunityName").value =
+                currentCommunity.name || "";
+
+            document.getElementById("editCommunityDescription").value =
+                currentCommunity.description || "";
+
+            document.getElementById("editCommunityCoverImageUrl").value =
+                currentCommunity.coverImageUrl || "";
+
+            document.getElementById("editCommunityVisibility").value =
+                currentCommunity.visibility;
+
+            formContainer.hidden = false;
+            formContainer.scrollIntoView({ behavior: "smooth" });
+        };
+
+        cancelButton.onclick = () => {
+            formContainer.hidden = true;
+            form.reset();
+            showMessage("communityEditMessage", "");
+        };
+
+        form.onsubmit = async event => {
+            event.preventDefault();
+
+            const button = form.querySelector('button[type="submit"]');
+            button.disabled = true;
+
+            const body = {
+                name: document.getElementById("editCommunityName").value.trim(),
+                description: document.getElementById("editCommunityDescription").value.trim(),
+                coverImageUrl: document.getElementById("editCommunityCoverImageUrl").value.trim(),
+                visibility: document.getElementById("editCommunityVisibility").value
+            };
+
+            try {
+                await request(
+                    `/api/communities/${communityId}`,
+                    "PUT",
+                    body
+                );
+
+                showMessage(
+                    "communityEditMessage",
+                    "Topluluk bilgileri güncellendi."
+                );
+
+                window.location.reload();
+            } catch (error) {
+                showMessage("communityEditMessage", error.message, true);
+            } finally {
+                button.disabled = false;
+            }
+        };
+
+        deleteButton.onclick = async () => {
+            const confirmed = window.confirm(
+                "Topluluğu silmek istediğine emin misin? Bu işlem topluluğu kullanıma kapatacaktır."
+            );
+
+            if (!confirmed) {
+                return;
+            }
+
+            deleteButton.disabled = true;
+
+            try {
+                await request(
+                    `/api/communities/${communityId}`,
+                    "DELETE"
+                );
+
+                window.location.href = "/communities";
+            } catch (error) {
+                showMessage(
+                    "communityManagementMessage",
+                    error.message,
+                    true
+                );
+                deleteButton.disabled = false;
+            }
+        };
+    }
+
+    function setupLeaveAction() {
+        const button = document.getElementById("leaveCommunityButton");
+
+        button.onclick = async () => {
+            const confirmed = window.confirm(
+                "Bu topluluktan ayrılmak istediğine emin misin?"
+            );
+
+            if (!confirmed) {
+                return;
+            }
+
+            button.disabled = true;
+
+            try {
+                await request(
+                    `/api/communities/${communityId}/leave`,
+                    "DELETE"
+                );
+
+                window.location.href = "/communities";
+            } catch (error) {
+                showMessage(
+                    "communityManagementMessage",
+                    error.message,
+                    true
+                );
+                button.disabled = false;
+            }
+        };
+    }
+
+    async function updateMemberCount() {
+        try {
+            const community = await request(
+                `/api/communities/${communityId}`
+            );
+
+            document.getElementById("communityDetailMemberCount").textContent =
+                `${community.memberCount} üye`;
+
+            currentCommunity = community;
+        } catch (error) {
+            showMessage(
+                "communityManagementMessage",
+                error.message,
+                true
+            );
         }
     }
 
@@ -209,9 +648,16 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    async function loadAllActivities() {
+    async function loadAllActivities(community) {
         setupTabs();
         createPollBookInput();
+
+        const canCreatePoll =
+            community.currentUserRole === "OWNER"
+            || community.currentUserRole === "ADMIN";
+
+        document.getElementById("pollCreationSection").hidden =
+            !canCreatePoll;
 
         await Promise.all([
             loadPolls(),
@@ -260,32 +706,26 @@ document.addEventListener("DOMContentLoaded", () => {
             titleLabel.appendChild(titleInput);
             authorLabel.appendChild(authorInput);
 
-            fields.appendChild(titleLabel);
-            fields.appendChild(authorLabel);
+            fields.append(titleLabel, authorLabel);
 
-            const removeButton = createElement(
-                "button",
+            const removeButton = createButton(
+                "Kaldır",
                 "poll-book-remove",
-                "Kaldır"
+                () => {
+                    if (container.children.length > 1) {
+                        bookItem.remove();
+                    } else {
+                        titleInput.value = "";
+                        authorInput.value = "";
+                    }
+                }
             );
 
-            removeButton.type = "button";
-            removeButton.addEventListener("click", () => {
-                if (container.children.length > 1) {
-                    bookItem.remove();
-                } else {
-                    titleInput.value = "";
-                    authorInput.value = "";
-                }
-            });
-
-            bookItem.appendChild(fields);
-            bookItem.appendChild(removeButton);
+            bookItem.append(fields, removeButton);
             container.appendChild(bookItem);
         }
 
         addBook();
-
         addButton.onclick = addBook;
     }
 
@@ -346,36 +786,32 @@ document.addEventListener("DOMContentLoaded", () => {
                         `${option.voteCount} oy`
                     ));
 
-                    const voteButton = createElement(
-                        "button",
+                    const voteButton = createButton(
+                        option.currentUserVote ? "Oyun" : "Oy Ver",
                         option.currentUserVote
                             ? "activity-vote-button selected"
                             : "activity-vote-button",
-                        option.currentUserVote ? "Oyun" : "Oy Ver"
+                        async () => {
+                            voteButton.disabled = true;
+
+                            try {
+                                await request(
+                                    `/api/communities/${communityId}/polls/${poll.id}/votes`,
+                                    "POST",
+                                    { optionId: option.optionId }
+                                );
+
+                                await loadPolls();
+                            } catch (error) {
+                                showError(error.message);
+                                voteButton.disabled = false;
+                            }
+                        }
                     );
 
-                    voteButton.type = "button";
                     voteButton.disabled = !poll.active;
 
-                    voteButton.addEventListener("click", async () => {
-                        voteButton.disabled = true;
-
-                        try {
-                            await request(
-                                `/api/communities/${communityId}/polls/${poll.id}/votes`,
-                                "POST",
-                                { optionId: option.optionId }
-                            );
-
-                            await loadPolls();
-                        } catch (error) {
-                            showError(error.message);
-                            voteButton.disabled = false;
-                        }
-                    });
-
-                    optionCard.appendChild(optionInfo);
-                    optionCard.appendChild(voteButton);
+                    optionCard.append(optionInfo, voteButton);
                     options.appendChild(optionCard);
                 });
 

@@ -1,8 +1,10 @@
+
 package com.shareshelf.service;
 
 import com.shareshelf.dto.request.CommunityRequestDto;
 import com.shareshelf.dto.response.CommunityResponseDto;
 import com.shareshelf.entity.*;
+import com.shareshelf.repository.CommunityJoinRequestRepository;
 import com.shareshelf.repository.CommunityMemberRepository;
 import com.shareshelf.repository.CommunityRepository;
 import lombok.RequiredArgsConstructor;
@@ -20,12 +22,13 @@ public class CommunityService {
 
     private final CommunityRepository communityRepository;
     private final CommunityMemberRepository communityMemberRepository;
+    private final CommunityJoinRequestRepository joinRequestRepository;
 
     @Transactional
     public CommunityResponseDto createCommunity(
             CommunityRequestDto request,
-            User currentUser) {
-
+            User currentUser
+    ) {
         checkAuthenticatedUser(currentUser);
 
         Community community = Community.builder()
@@ -51,11 +54,8 @@ public class CommunityService {
 
     @Transactional(readOnly = true)
     public List<CommunityResponseDto> getPublicCommunities(User currentUser) {
-
         return communityRepository
-                .findAllByVisibilityAndDeletedAtIsNullOrderByCreatedAtDesc(
-                        CommunityVisibility.PUBLIC
-                )
+                .findAllByDeletedAtIsNullOrderByCreatedAtDesc()
                 .stream()
                 .map(community -> toResponseDto(community, currentUser))
                 .toList();
@@ -64,15 +64,9 @@ public class CommunityService {
     @Transactional(readOnly = true)
     public CommunityResponseDto getCommunityById(
             Long communityId,
-            User currentUser) {
-
+            User currentUser
+    ) {
         Community community = findActiveCommunity(communityId);
-
-        if (community.getVisibility() == CommunityVisibility.PRIVATE) {
-            checkAuthenticatedUser(currentUser);
-            checkMembership(communityId, currentUser.getId());
-        }
-
         return toResponseDto(community, currentUser);
     }
 
@@ -80,12 +74,11 @@ public class CommunityService {
     public CommunityResponseDto updateCommunity(
             Long communityId,
             CommunityRequestDto request,
-            User currentUser) {
-
+            User currentUser
+    ) {
         checkAuthenticatedUser(currentUser);
 
         Community community = findActiveCommunity(communityId);
-
         checkOwner(community, currentUser);
 
         community.setName(request.getName());
@@ -100,23 +93,20 @@ public class CommunityService {
 
     @Transactional
     public void deleteCommunity(Long communityId, User currentUser) {
-
         checkAuthenticatedUser(currentUser);
 
         Community community = findActiveCommunity(communityId);
-
         checkOwner(community, currentUser);
 
         community.setDeletedAt(LocalDateTime.now());
-
         communityRepository.save(community);
     }
 
     @Transactional
     public CommunityResponseDto joinCommunity(
             Long communityId,
-            User currentUser) {
-
+            User currentUser
+    ) {
         checkAuthenticatedUser(currentUser);
 
         Community community = findActiveCommunity(communityId);
@@ -158,10 +148,9 @@ public class CommunityService {
 
     @Transactional
     public void leaveCommunity(Long communityId, User currentUser) {
-
         checkAuthenticatedUser(currentUser);
 
-        Community community = findActiveCommunity(communityId);
+        findActiveCommunity(communityId);
 
         CommunityMember membership = communityMemberRepository
                 .findByCommunityIdAndUserId(communityId, currentUser.getId())
@@ -179,12 +168,10 @@ public class CommunityService {
         }
 
         membership.setLeftAt(LocalDateTime.now());
-
         communityMemberRepository.save(membership);
     }
 
     private Community findActiveCommunity(Long communityId) {
-
         return communityRepository.findByIdAndDeletedAtIsNull(communityId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
@@ -192,24 +179,7 @@ public class CommunityService {
                 ));
     }
 
-    private void checkMembership(Long communityId, Long userId) {
-
-        boolean isMember = communityMemberRepository
-                .existsByCommunityIdAndUserIdAndLeftAtIsNull(
-                        communityId,
-                        userId
-                );
-
-        if (!isMember) {
-            throw new ResponseStatusException(
-                    HttpStatus.FORBIDDEN,
-                    "Bu özel topluluğu görüntüleme yetkiniz yok."
-            );
-        }
-    }
-
     private void checkOwner(Community community, User currentUser) {
-
         if (!community.getCreatedBy().getId().equals(currentUser.getId())) {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
@@ -219,7 +189,6 @@ public class CommunityService {
     }
 
     private void checkAuthenticatedUser(User currentUser) {
-
         if (currentUser == null || currentUser.getId() == null) {
             throw new ResponseStatusException(
                     HttpStatus.UNAUTHORIZED,
@@ -230,18 +199,36 @@ public class CommunityService {
 
     private CommunityResponseDto toResponseDto(
             Community community,
-            User currentUser) {
-
+            User currentUser
+    ) {
         long memberCount = communityMemberRepository
                 .countByCommunityIdAndLeftAtIsNull(community.getId());
 
-        boolean isMember = currentUser != null
-                && currentUser.getId() != null
-                && communityMemberRepository
-                .existsByCommunityIdAndUserIdAndLeftAtIsNull(
-                        community.getId(),
-                        currentUser.getId()
-                );
+        CommunityMember currentMembership = null;
+
+        if (currentUser != null && currentUser.getId() != null) {
+            currentMembership = communityMemberRepository
+                    .findByCommunityIdAndUserId(
+                            community.getId(),
+                            currentUser.getId()
+                    )
+                    .filter(member -> member.getLeftAt() == null)
+                    .orElse(null);
+        }
+
+        boolean isMember = currentMembership != null;
+
+        CommunityJoinRequestStatus joinRequestStatus = null;
+
+        if (currentUser != null && currentUser.getId() != null && !isMember) {
+            joinRequestStatus = joinRequestRepository
+                    .findByCommunityIdAndUserId(
+                            community.getId(),
+                            currentUser.getId()
+                    )
+                    .map(CommunityJoinRequest::getStatus)
+                    .orElse(null);
+        }
 
         return CommunityResponseDto.builder()
                 .id(community.getId())
@@ -257,6 +244,12 @@ public class CommunityService {
                 )
                 .memberCount(memberCount)
                 .currentUserMember(isMember)
+                .currentUserRole(
+                        currentMembership != null
+                                ? currentMembership.getRole()
+                                : null
+                )
+                .currentUserJoinRequestStatus(joinRequestStatus)
                 .createdAt(community.getCreatedAt())
                 .updatedAt(community.getUpdatedAt())
                 .build();

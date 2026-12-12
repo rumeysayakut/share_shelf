@@ -1,7 +1,6 @@
 
 <!DOCTYPE html>
 <html lang="tr" xmlns:th="http://www.thymeleaf.org">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -16,7 +15,6 @@
     </script>
     <script th:src="@{/js/community-detail.js}" defer></script>
 </head>
-
 <body>
 
 <div th:replace="~{fragments/header :: header(${isAuthenticated})}"></div>
@@ -53,12 +51,115 @@
             </div>
         </section>
 
+        <section id="communityManagement" class="community-management" hidden>
+
+            <div class="community-management-heading">
+                <div>
+                    <span class="community-eyebrow">TOPLULUK</span>
+                    <h2>Topluluk Yönetimi</h2>
+                    <p>Üyeleri, katılım isteklerini ve topluluk ayarlarını yönet.</p>
+                </div>
+            </div>
+
+            <div id="communityOwnerActions" class="community-owner-actions" hidden>
+                <button type="button" id="editCommunityButton" class="activity-secondary-button">
+                    Topluluğu Düzenle
+                </button>
+
+                <button type="button" id="deleteCommunityButton" class="community-danger-button">
+                    Topluluğu Sil
+                </button>
+            </div>
+
+            <div id="communityEditFormContainer" class="community-edit-form-container" hidden>
+                <form id="communityEditForm" class="activity-form">
+                    <h3>Topluluk Bilgilerini Düzenle</h3>
+
+                    <label>
+                        Topluluk adı
+                        <input type="text" id="editCommunityName" maxlength="100" required>
+                    </label>
+
+                    <label>
+                        Açıklama
+                        <textarea id="editCommunityDescription" maxlength="1000" rows="4"></textarea>
+                    </label>
+
+                    <label>
+                        Kapak görseli URL
+                        <input type="url" id="editCommunityCoverImageUrl">
+                    </label>
+
+                    <label>
+                        Gizlilik
+                        <select id="editCommunityVisibility" required>
+                            <option value="PUBLIC">Herkese açık</option>
+                            <option value="PRIVATE">Özel</option>
+                        </select>
+                    </label>
+
+                    <div class="community-form-actions">
+                        <button type="submit" class="activity-primary-button">
+                            Değişiklikleri Kaydet
+                        </button>
+
+                        <button type="button" id="cancelCommunityEditButton" class="activity-secondary-button">
+                            Vazgeç
+                        </button>
+                    </div>
+
+                    <p id="communityEditMessage" class="activity-message"></p>
+                </form>
+            </div>
+
+            <section id="joinRequestsSection" class="community-management-section" hidden>
+                <div class="community-section-heading">
+                    <div>
+                        <h3>Katılım İstekleri</h3>
+                        <p>Topluluğa katılmak isteyen kullanıcıları incele.</p>
+                    </div>
+                    <span id="pendingRequestCount" class="community-count-badge">0</span>
+                </div>
+
+                <div id="joinRequestsList" class="community-management-list"></div>
+
+                <p id="joinRequestsEmpty" class="activity-empty" hidden>
+                    Bekleyen katılım isteği bulunmuyor.
+                </p>
+            </section>
+
+            <section class="community-management-section">
+                <div class="community-section-heading">
+                    <div>
+                        <h3>Topluluk Üyeleri</h3>
+                        <p>Topluluğun üyelerini ve rollerini görüntüle.</p>
+                    </div>
+                    <span id="communityMembersCount" class="community-count-badge">0</span>
+                </div>
+
+                <div id="communityMembersList" class="community-management-list"></div>
+
+                <p id="communityMembersEmpty" class="activity-empty" hidden>
+                    Henüz üye bulunmuyor.
+                </p>
+            </section>
+
+            <div id="communityLeaveActions" class="community-leave-actions" hidden>
+                <button type="button" id="leaveCommunityButton" class="community-danger-button">
+                    Topluluktan Ayrıl
+                </button>
+            </div>
+
+            <p id="communityManagementMessage" class="activity-message"></p>
+        </section>
+
         <section id="communityActivities" class="community-activities" hidden>
 
             <nav class="community-activity-tabs">
                 <button type="button" class="activity-tab active" data-tab="messages">
                     💬 Topluluk Sohbeti
                 </button>
+
                 <button type="button" class="activity-tab" data-tab="polls">
                     🗳️ Kitap Oylamaları
                 </button>
@@ -79,11 +180,11 @@
 
                     <form id="communityMessageForm" class="community-chat-form">
                         <textarea
-                                id="communityMessageInput"
-                                maxlength="3000"
-                                rows="2"
-                                placeholder="Kitaplar hakkında konuşmaya başla..."
-                                required></textarea>
+                            id="communityMessageInput"
+                            maxlength="3000"
+                            rows="2"
+                            placeholder="Kitaplar hakkında konuşmaya başla..."
+                            required></textarea>
 
                         <button type="submit" class="activity-primary-button">
                             Gönder
@@ -104,54 +205,56 @@
                     </div>
                 </div>
 
-                <form id="pollForm" class="activity-form">
-                    <h3>Yeni oylama oluştur</h3>
+                <div id="pollCreationSection">
+                    <form id="pollForm" class="activity-form">
+                        <h3>Yeni oylama oluştur</h3>
 
-                    <div class="activity-form-grid">
-                        <label class="activity-full-width">
-                            Oylama başlığı
-                            <input
-                                type="text"
-                                id="pollTitle"
-                                maxlength="200"
-                                placeholder="Örn. Bu ay hangi kitabı okuyalım?"
-                                required
-                            >
-                        </label>
+                        <div class="activity-form-grid">
+                            <label class="activity-full-width">
+                                Oylama başlığı
+                                <input
+                                    type="text"
+                                    id="pollTitle"
+                                    maxlength="200"
+                                    placeholder="Örn. Bu ay hangi kitabı okuyalım?"
+                                    required>
+                            </label>
 
-                        <label>
-                            Başlangıç tarihi
-                            <input type="datetime-local" id="pollStartsAt" required>
-                        </label>
+                            <label>
+                                Başlangıç tarihi
+                                <input type="datetime-local" id="pollStartsAt" required>
+                            </label>
 
-                        <label>
-                            Bitiş tarihi
-                            <input type="datetime-local" id="pollEndsAt" required>
-                        </label>
-                    </div>
-
-                    <div class="poll-book-heading">
-                        <div>
-                            <h4>Oylama seçenekleri</h4>
-                            <p>Oylamaya katılmasını istediğin kitapları ekle.</p>
+                            <label>
+                                Bitiş tarihi
+                                <input type="datetime-local" id="pollEndsAt" required>
+                            </label>
                         </div>
 
-                        <button type="button" id="addPollBookButton" class="activity-secondary-button">
-                            + Kitap Ekle
+                        <div class="poll-book-heading">
+                            <div>
+                                <h4>Oylama seçenekleri</h4>
+                                <p>Oylamaya katılmasını istediğin kitapları ekle.</p>
+                            </div>
+
+                            <button type="button" id="addPollBookButton" class="activity-secondary-button">
+                                + Kitap Ekle
+                            </button>
+                        </div>
+
+                        <div id="pollBooksContainer" class="poll-books-container"></div>
+
+                        <button type="submit" class="activity-primary-button">
+                            Oylama Oluştur
                         </button>
-                    </div>
 
-                    <div id="pollBooksContainer" class="poll-books-container"></div>
+                        <p id="pollFormMessage" class="activity-message"></p>
 
-                    <button type="submit" class="activity-primary-button">
-                        Oylama Oluştur
-                    </button>
-
-                    <p id="pollFormMessage" class="activity-message"></p>
-                    <p class="poll-permission-note">
-                        Oylama yalnızca topluluk sahibi ve yöneticileri tarafından oluşturulabilir.
-                    </p>
-                </form>
+                        <p class="poll-permission-note">
+                            Oylama yalnızca topluluk sahibi ve yöneticileri tarafından oluşturulabilir.
+                        </p>
+                    </form>
+                </div>
 
                 <div id="pollsList" class="polls-list"></div>
 
@@ -159,9 +262,7 @@
                     Henüz oylama oluşturulmamış.
                 </p>
             </section>
-
         </section>
-
     </div>
 
     <div id="communityDetailError" class="community-error" hidden></div>
