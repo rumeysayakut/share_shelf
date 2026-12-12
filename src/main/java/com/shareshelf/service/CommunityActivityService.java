@@ -99,12 +99,13 @@ public class CommunityActivityService {
         }
 
         boolean hasOverlappingPoll = pollRepository
-                .existsByCommunityIdAndStartsAtLessThanAndEndsAtGreaterThan(
+                .existsByCommunityIdAndPeriodAndStartsAtLessThanAndEndsAtGreaterThan(
                         communityId,
+                        request.getPeriod(),
                         request.getEndsAt(),
                         request.getStartsAt()
                 );
-
+        
         if (hasOverlappingPoll) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,

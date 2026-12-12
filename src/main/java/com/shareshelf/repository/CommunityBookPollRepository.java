@@ -2,6 +2,7 @@
 package com.shareshelf.repository;
 
 import com.shareshelf.entity.CommunityBookPoll;
+import com.shareshelf.entity.CommunityPollPeriod;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.time.LocalDateTime;
@@ -14,8 +15,9 @@ public interface CommunityBookPollRepository
             Long communityId
     );
 
-    boolean existsByCommunityIdAndStartsAtLessThanAndEndsAtGreaterThan(
+    boolean existsByCommunityIdAndPeriodAndStartsAtLessThanAndEndsAtGreaterThan(
             Long communityId,
+            CommunityPollPeriod period,
             LocalDateTime endsAt,
             LocalDateTime startsAt
     );
