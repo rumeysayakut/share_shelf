@@ -1,0 +1,84 @@
+
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Koleksiyon Detayı | ShareShelf</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 40px;
+            font-family: Arial, sans-serif;
+            background: #F8F7F3;
+            color: #26352D;
+        }
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            background: white;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px #00000012;
+        }
+        img {
+            width: 100%;
+            height: 350px;
+            object-fit: cover;
+        }
+        .content {
+            padding: 30px;
+        }
+        h1 {
+            color: #1B4332;
+        }
+        .price {
+            margin-top: 25px;
+            font-size: 25px;
+            font-weight: bold;
+            color: #1B4332;
+        }
+        a {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 20px;
+            border-radius: 8px;
+            background: #1B4332;
+            color: white;
+            text-decoration: none;
+        }
+		button {
+		    display: inline-block;
+		    margin-top: 20px;
+		    padding: 12px 20px;
+		    border: none;
+		    border-radius: 8px;
+		    background: #1B4332;
+		    color: white;
+		    cursor: pointer;
+		    font-size: 15px;
+		}
+    </style>
+</head>
+<body>
+<div class="container">
+    <img th:src="${collection.imageUrl}" th:alt="${collection.name}">
+
+    <div class="content">
+        <h1 th:text="${collection.name}"></h1>
+        <p th:text="${collection.description}"></p>
+
+        <div class="price">
+            <span th:text="${collection.price}"></span> TL
+        </div>
+
+		<form th:action="@{/premium-collections/{id}/purchase(id=${collection.id})}" method="post">
+		    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+		    <button type="submit">Sandbox ile Satın Al</button>
+		</form>
+
+        <a href="/premium-collections">Koleksiyonlara Dön</a>
+    </div>
+</div>
+</body>
+</html>

@@ -89,7 +89,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/book-reviews/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/books/**").permitAll()
                         .requestMatchers("/books/**").authenticated()
-
+                        .requestMatchers(HttpMethod.GET, "/premium-collections", "/premium-collections/*").permitAll()
                         .requestMatchers("/api/users").hasRole("ADMIN")
 
                         .anyRequest().authenticated())
