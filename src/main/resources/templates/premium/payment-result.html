@@ -1,0 +1,54 @@
+
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ödeme Sonucu | ShareShelf</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 40px;
+            font-family: Arial, sans-serif;
+            background: #F8F7F3;
+            color: #26352D;
+            text-align: center;
+        }
+        .container {
+            max-width: 500px;
+            margin: 100px auto;
+            padding: 40px;
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 4px 15px #00000012;
+        }
+        h1 {
+            color: #1B4332;
+        }
+        a {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 20px;
+            border-radius: 8px;
+            background: #1B4332;
+            color: white;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div th:if="${successful}">
+        <h1>Ödeme Başarılı!</h1>
+        <p>Dijital koleksiyonun için ödeme başarıyla doğrulandı.</p>
+    </div>
+
+    <div th:unless="${successful}">
+        <h1>Ödeme Başarısız!</h1>
+        <p>Ödeme işlemi tamamlanamadı veya doğrulanamadı.</p>
+    </div>
+
+    <a href="/premium-collections">Koleksiyonlara Dön</a>
+</div>
+</body>
+</html>

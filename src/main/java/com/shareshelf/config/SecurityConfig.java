@@ -50,7 +50,8 @@ public class SecurityConfig {
                         .ignoringRequestMatchers(
                                 "/api/auth/mobile/**",
                                 "/api/auth/login",
-                                "/api/auth/register"
+                                "/api/auth/register",
+                                "/payments/iyzico/callback"
                         )
                         .ignoringRequestMatchers(request -> {
                             String authorization = request.getHeader("Authorization");
@@ -89,7 +90,11 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/book-reviews/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/books/**").permitAll()
                         .requestMatchers("/books/**").authenticated()
+
                         .requestMatchers(HttpMethod.GET, "/premium-collections", "/premium-collections/*").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/payments/iyzico/callback").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/premium-collections/payment-result").permitAll()
+
                         .requestMatchers("/api/users").hasRole("ADMIN")
 
                         .anyRequest().authenticated())

@@ -38,29 +38,33 @@
             font-weight: bold;
             color: #1B4332;
         }
-        a {
+        a, button {
             display: inline-block;
             margin-top: 20px;
             padding: 12px 20px;
+            border: none;
             border-radius: 8px;
             background: #1B4332;
             color: white;
             text-decoration: none;
+            cursor: pointer;
+            font-size: 15px;
         }
-		button {
-		    display: inline-block;
-		    margin-top: 20px;
-		    padding: 12px 20px;
-		    border: none;
-		    border-radius: 8px;
-		    background: #1B4332;
-		    color: white;
-		    cursor: pointer;
-		    font-size: 15px;
-		}
+        .purchased {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 20px;
+            border-radius: 8px;
+            background: #E8F5E9;
+            color: #1B4332;
+            font-weight: bold;
+        }
     </style>
 </head>
 <body>
+
+<div th:replace="~{fragments/header :: header(${isAuthenticated})}"></div>
+
 <div class="container">
     <img th:src="${collection.imageUrl}" th:alt="${collection.name}">
 
@@ -72,13 +76,24 @@
             <span th:text="${collection.price}"></span> TL
         </div>
 
-		<form th:action="@{/premium-collections/{id}/purchase(id=${collection.id})}" method="post">
-		    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
-		    <button type="submit">Sandbox ile Satın Al</button>
-		</form>
+        <div th:if="${purchased}" class="purchased">
+            ✓ Bu koleksiyonu satın aldın
+        </div>
+
+        <form th:unless="${purchased}"
+              th:action="@{/premium-collections/{id}/purchase(id=${collection.id})}"
+              method="post">
+
+            <input type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+            <button type="submit">Sandbox ile Satın Al</button>
+        </form>
 
         <a href="/premium-collections">Koleksiyonlara Dön</a>
     </div>
 </div>
+
 </body>
 </html>
