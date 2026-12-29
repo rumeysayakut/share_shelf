@@ -120,7 +120,7 @@ export default function SharesScreen() {
           </View>
           {share.conditionDescription ? <Text style={styles.detail}>Durum: {share.conditionDescription}</Text> : null}
           {share.description ? <Text style={styles.detail}>{share.description}</Text> : null}
-          {user && view === "mine" && user.id === share.userId ? <ActionButton title="Paylaşımı kaldır" secondary onPress={async () => {
+          {user && view === "mine" && user.id === share.userId && share.status === "ACTIVE" ? <ActionButton title="Paylaşımı kaldır" secondary onPress={async () => {
             try { await api(`/api/book-shares/${share.id}/close`, { method: "POST" }); await load(); }
             catch (e) { setError(e instanceof Error ? e.message : "Paylaşım kaldırılamadı."); }
           }} /> : user && user.id !== share.userId ? <ActionButton title="Ödünç alma isteği gönder" onPress={async () => {
