@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "ShareShelf",
+    "slug": "shareshelf-mobile",
+    "scheme": "shareshelf",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "plugins": [
+      "expo-router",
+      [
+        "expo-secure-store",
+        {
+          "configureAndroidBackup": true
+        }
+      ]
+    ],
+    "android": {
+      "package": "com.shareshelf.mobile",
+      "usesCleartextTraffic": true
+    },
+    "ios": {
+      "bundleIdentifier": "com.shareshelf.mobile",
+      "config": {
+        "usesNonExemptEncryption": false
+      }
+    },
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
