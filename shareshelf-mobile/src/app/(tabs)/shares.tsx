@@ -5,7 +5,7 @@ import { Screen } from "../../components/Screen";
 import { ActionButton, Card, Empty, ErrorText, Field, Heading, Loading } from "../../components/UI";
 import { theme } from "../../constants/theme";
 import { useAuth } from "../../context/AuthContext";
-import { api } from "../../services/api";
+import { api, mediaUrl } from "../../services/api";
 import { Book, BookShare } from "../../types";
 
 export default function SharesScreen() {
@@ -75,7 +75,7 @@ export default function SharesScreen() {
       {shares.map(share => (
         <Card key={share.id}>
           <View style={styles.row}>
-            {share.bookCoverImageUrl ? <Image source={{ uri: share.bookCoverImageUrl }} style={styles.cover} /> : <View style={styles.placeholder}><Text style={styles.placeholderText}>▤</Text></View>}
+            {share.bookCoverImageUrl ? <Image source={{ uri: mediaUrl(share.bookCoverImageUrl) }} style={styles.cover} /> : <View style={styles.placeholder}><Text style={styles.placeholderText}>▤</Text></View>}
             <View style={{ flex: 1 }}>
               <Text style={styles.title}>{share.bookTitle}</Text>
               <Text style={styles.author}>{share.bookAuthor}</Text>
