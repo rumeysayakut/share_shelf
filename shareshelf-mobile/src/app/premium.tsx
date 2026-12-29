@@ -5,7 +5,7 @@ import { Screen } from "../components/Screen";
 import { ActionButton, Card, Empty, ErrorText, Heading, Loading } from "../components/UI";
 import { theme } from "../constants/theme";
 import { useAuth } from "../context/AuthContext";
-import { api } from "../services/api";
+import { api, mediaUrl } from "../services/api";
 
 type Collection = { id: number; name: string; description: string; price: number; imageUrl?: string };
 
@@ -37,7 +37,7 @@ export default function PremiumScreen() {
       {!loading && items.length === 0 ? <Empty message="Şu anda aktif premium koleksiyon bulunmuyor." /> : null}
       {items.map(item => (
         <Card key={item.id}>
-          {item.imageUrl ? <Image source={{ uri: item.imageUrl }} style={styles.image} /> : null}
+          {item.imageUrl ? <Image source={{ uri: mediaUrl(item.imageUrl) }} style={styles.image} /> : null}
           <Text style={styles.name}>{item.name}</Text>
           <Text style={styles.description}>{item.description}</Text>
           <Text style={styles.price}>{Number(item.price).toLocaleString("tr-TR", { style: "currency", currency: "TRY" })}</Text>
