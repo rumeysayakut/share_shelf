@@ -15,7 +15,7 @@ export default function SharesScreen() {
   const [selectedBook, setSelectedBook] = useState<number | null>(null);
   const [description, setDescription] = useState("");
   const [condition, setCondition] = useState("");
-  const [showForm, setShowForm] = useState(false);
+  const [showForm, setShowForm] = useState(false);\n  const [showBookForm, setShowBookForm] = useState(false);\n  const [newTitle, setNewTitle] = useState("");\n  const [newAuthor, setNewAuthor] = useState("");\n  const [newDescription, setNewDescription] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -34,7 +34,7 @@ export default function SharesScreen() {
 
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
-  async function createShare() {
+  async function createBook() {\n    if (!user) { router.push("/login"); return; }\n    if (!newTitle.trim() || !newAuthor.trim() || !newDescription.trim()) { setError("Kitap adı, yazar ve açıklama zorunludur."); return; }\n    setSaving(true);\n    setError("");\n    try {\n      const book = await api<Book>("/api/books", { method: "POST", body: { title: newTitle.trim(), author: newAuthor.trim(), description: newDescription.trim() } });\n      setBooks(current => [book, ...current]);\n      setSelectedBook(book.id);\n      setShowBookForm(false);\n      setNewTitle("");\n      setNewAuthor("");\n      setNewDescription("");\n    } catch (e) { setError(e instanceof Error ? e.message : "Kitap kataloğa eklenemedi."); }\n    finally { setSaving(false); }\n  }\n\n  async function createShare() {
     if (!user) { router.push("/login"); return; }
     if (!selectedBook) { setError("Paylaşmak istediğin kitabı seç."); return; }
     setSaving(true);
@@ -64,7 +64,7 @@ export default function SharesScreen() {
               <Text style={styles.choiceAuthor}>{book.author}</Text>
             </Pressable>
           ))}
-          <Field value={condition} onChangeText={setCondition} placeholder="Kitabın durumu (isteğe bağlı)" />
+          <ActionButton title={showBookForm ? "Yeni kitap formunu kapat" : "Kitap katalogda yok mu? Yeni kitap ekle"} onPress={() => setShowBookForm(!showBookForm)} secondary />\n          {showBookForm ? (\n            <>\n              <Text style={styles.formTitle}>Kataloğa yeni kitap ekle</Text>\n              <Field value={newTitle} onChangeText={setNewTitle} placeholder="Kitap adı" />\n              <Field value={newAuthor} onChangeText={setNewAuthor} placeholder="Yazar" />\n              <Field value={newDescription} onChangeText={setNewDescription} placeholder="Kitap açıklaması" />\n              <ActionButton title={saving ? "Ekleniyor..." : "Kitabı kataloğa ekle"} onPress={createBook} disabled={saving} />\n            </>\n          ) : null}\n          <Field value={condition} onChangeText={setCondition} placeholder="Kitabın durumu (isteğe bağlı)" />
           <Field value={description} onChangeText={setDescription} placeholder="Paylaşım açıklaması" />
           <ActionButton title={saving ? "Kaydediliyor..." : "Kitabımı paylaş"} onPress={createShare} disabled={saving || !selectedBook} />
         </Card>
