@@ -16,7 +16,7 @@ import lombok.RequiredArgsConstructor;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.*;\n\nimport java.util.Map;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -76,7 +76,7 @@ public class AuthController {
         return ResponseEntity.ok(authResponse);
     }
 
-    @PostMapping("/logout")
+    @PostMapping("/mobile/refresh")\n    public ResponseEntity<AuthResponseDto> mobileRefresh(\n            @RequestBody Map<String, String> request,\n            HttpServletResponse response) {\n\n        AuthResponseDto authResponse = authService.refresh(request.get("refreshToken"));\n        setAccessCookie(response, authResponse.getAccessToken());\n        setRefreshCookie(response, authResponse.getRefreshToken());\n        return ResponseEntity.ok(authResponse);\n    }\n\n    @PostMapping("/mobile/logout")\n    public ResponseEntity<Void> mobileLogout(\n            @RequestBody Map<String, String> request,\n            HttpServletResponse response) {\n\n        authService.logout(request.get("refreshToken"));\n        clearCookie(response, accessCookieName);\n        clearCookie(response, refreshCookieName);\n        return ResponseEntity.noContent().build();\n    }\n\n    @PostMapping("/logout")
     public ResponseEntity<Void> logout(
             HttpServletRequest request,
             HttpServletResponse response) {
