@@ -2,7 +2,7 @@ import { Tabs } from "expo-router";
 import { Text } from "react-native";
 import { theme } from "../../constants/theme";
 
-const symbols: Record<string, string> = { index: "⌕", shares: "＋", communities: "♧", borrowings: "↔", profile: "♙" };
+const symbols: Record<string, string> = { index: "⌕", shares: "＋", communities: "♧", premium: "✦", borrowings: "↔", profile: "♙" };
 
 export default function TabLayout() {
   return (
@@ -16,9 +16,9 @@ export default function TabLayout() {
     })}>
       <Tabs.Screen name="index" options={{ title: "Keşfet" }} />
       <Tabs.Screen name="shares" options={{ title: "Paylaşım" }} />
-      <Tabs.Screen name="communities" options={{ title: "Topluluk" }} />
-      <Tabs.Screen name="borrowings" options={{ title: "Ödünçler" }} />
-      <Tabs.Screen name="profile" options={{ title: "Profil" }} />
+      <Tabs.Screen name="communities" options={{ title: "Topluluklar" }} />\n      <Tabs.Screen name="premium" options={{ title: "Premium" }} />
+      <Tabs.Screen name="borrowings" options={{ title: "Ödünç" }} />
+      <Tabs.Screen name="profile" options={{ title: "Profilim" }} />
     </Tabs>
   );
 }
