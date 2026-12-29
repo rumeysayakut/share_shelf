@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import * as SecureStore from "expo-secure-store";
-import { api, clearSession, setSession } from "../services/api";
+import { api, clearSession, getRefreshToken, setSession } from "../services/api";
 import type { AuthResponse, User } from "../types";
 
 type AuthContextValue = {
@@ -65,7 +65,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   async function logout() {
     try {
-      await api("/api/auth/logout", { method: "POST" });
+      await api("/api/auth/mobile/logout", { method: "POST", body: { refreshToken: getRefreshToken() } });
     } finally {
       clearSession();
       setUser(null);
