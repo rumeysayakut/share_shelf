@@ -80,7 +80,7 @@ export default function SharesScreen() {
         <Text onPress={() => user ? setView("mine") : router.push("/login")} style={[styles.filter, view === "mine" && styles.activeFilter]}>Paylaşımlarım</Text>
       </View>
       {view === "mine" ? <ActionButton title={showForm ? "Paylaşım formunu kapat" : "＋ Yeni kitap paylaş"} onPress={() => user ? setShowForm(!showForm) : router.push("/login")} /> : null}
-      {showForm ? (
+      {showForm && view === "mine" ? (
         <Card>
           <Text style={styles.formTitle}>Kitap seç</Text>
           {books.length === 0 ? <Empty message="Önce kitap kataloğunda bir kitap bulunmalı." /> : null}
@@ -120,7 +120,10 @@ export default function SharesScreen() {
           </View>
           {share.conditionDescription ? <Text style={styles.detail}>Durum: {share.conditionDescription}</Text> : null}
           {share.description ? <Text style={styles.detail}>{share.description}</Text> : null}
-          {user && user.id !== share.userId ? <ActionButton title="Ödünç alma isteği gönder" onPress={async () => {
+          {user && view === "mine" && user.id === share.userId ? <ActionButton title="Paylaşımı kaldır" secondary onPress={async () => {
+            try { await api(`/api/book-shares/${share.id}/close`, { method: "POST" }); await load(); }
+            catch (e) { setError(e instanceof Error ? e.message : "Paylaşım kaldırılamadı."); }
+          }} /> : user && user.id !== share.userId ? <ActionButton title="Ödünç alma isteği gönder" onPress={async () => {
             try { await api(`/api/borrowings/shares/${share.id}/request`, { method: "POST" }); setError(""); }
             catch (e) { setError(e instanceof Error ? e.message : "İstek gönderilemedi."); }
           }} /> : null}
