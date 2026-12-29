@@ -81,7 +81,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/communities", "/communities/*").permitAll()
 
                         .requestMatchers(HttpMethod.GET, "/api/communities", "/api/communities/*").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/books", "/api/book-shares").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/books", "/api/book-shares", "/api/premium-collections", "/api/premium-collections/*").permitAll()
 
                         .requestMatchers(HttpMethod.GET, "/shares").permitAll()
                         .requestMatchers("/shares/**").authenticated()
