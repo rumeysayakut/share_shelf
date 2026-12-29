@@ -58,7 +58,7 @@ export default function DiscoverScreen() {
           {book.description ? <Text style={styles.description} numberOfLines={3}>{book.description}</Text> : null}
         </Card>
       ))}
-      <View style={styles.premium}>
+      <Pressable style={styles.premium} onPress={() => router.push("/(tabs)/premium")}>
         <Text style={styles.premiumEyebrow}>SHARESHELF SEÇKİSİ</Text>
         <Text style={styles.premiumTitle}>Premium Koleksiyonlar</Text>
         <Text style={styles.premiumText}>Özenle hazırlanan dijital kitap seçkilerini keşfet.</Text>
