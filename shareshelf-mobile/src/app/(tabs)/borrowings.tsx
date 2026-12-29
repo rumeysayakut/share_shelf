@@ -56,7 +56,7 @@ export default function BorrowingsScreen() {
           <Text style={styles.book}>{row.bookTitle}</Text>
           <Text style={styles.person}>{view === "incoming" ? `İsteyen: ${row.borrowerFirstName} ${row.borrowerLastName}` : `Kitap sahibi: ${row.ownerFirstName} ${row.ownerLastName}`}</Text>
           <Text style={styles.status}>{row.statusLabel || row.status}</Text>
-          {view === "incoming" && row.status === "PENDING" ? <View style={styles.actions}><ActionButton title="Kabul et" onPress={() => action(row.id, "accept")} /><ActionButton title="Reddet" secondary onPress={() => action(row.id, "reject")} /></View> : null}
+          {view === "incoming" && row.status === "PENDING" ? <View style={styles.actions}><ActionButton title="Kabul et" onPress={() => action(row.id, "accept")} /><ActionButton title="Reddet" secondary onPress={() => action(row.id, "reject")} /></View> : null}\n          {["ACCEPTED", "HANDOVER_PENDING", "BORROWED", "RETURN_PENDING", "RETURNED", "OVERDUE", "DISPUTED"].includes(row.status) ? <ActionButton title="Sohbeti aç" secondary onPress={() => router.push(`/conversation/${row.id}`)} /> : null}
           {["ACCEPTED", "HANDOVER_PENDING"].includes(row.status) ? <ActionButton title="Teslimatı onayla" onPress={() => action(row.id, "confirm-handover")} /> : null}
           {["BORROWED", "OVERDUE"].includes(row.status) && row.borrowerId === user.id ? <ActionButton title="İade talebi oluştur" onPress={() => action(row.id, "request-return")} /> : null}
           {row.status === "RETURN_PENDING" && row.ownerId === user.id ? <ActionButton title="İadeyi onayla" onPress={() => action(row.id, "confirm-return")} /> : null}
