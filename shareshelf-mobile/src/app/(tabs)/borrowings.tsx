@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { useFocusEffect } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { Screen } from "../../components/Screen";
 import { ActionButton, Card, Empty, ErrorText, Heading, Loading } from "../../components/UI";
 import { theme } from "../../constants/theme";
@@ -37,7 +37,7 @@ export default function BorrowingsScreen() {
   }
 
   if (!user) {
-    return <Screen><Heading title="Ödünç İşlemleri" subtitle="Gelen isteklerini ve ödünç aldığın kitapları yönet." /><Empty message="Bu alanı kullanmak için giriş yapmalısın." /><ActionButton title="Giriş yap" onPress={() => require("expo-router").router.push("/login")} /></Screen>;
+    return <Screen><Heading title="Ödünç İşlemleri" subtitle="Gelen isteklerini ve ödünç aldığın kitapları yönet." /><Empty message="Bu alanı kullanmak için giriş yapmalısın." /><ActionButton title="Giriş yap" onPress={() => router.push("/login")} /></Screen>;
   }
 
   return (
