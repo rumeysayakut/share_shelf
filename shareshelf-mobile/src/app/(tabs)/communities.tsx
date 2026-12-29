@@ -5,7 +5,7 @@ import { Screen } from "../../components/Screen";
 import { ActionButton, Card, Empty, ErrorText, Heading, Loading } from "../../components/UI";
 import { theme } from "../../constants/theme";
 import { useAuth } from "../../context/AuthContext";
-import { api } from "../../services/api";
+import { api, mediaUrl } from "../../services/api";
 import { Community } from "../../types";
 
 export default function CommunitiesScreen() {
@@ -44,7 +44,7 @@ export default function CommunitiesScreen() {
       {items.map(item => (
         <Card key={item.id}>
           <View style={styles.row}>
-            {item.coverImageUrl ? <Image source={{ uri: item.coverImageUrl }} style={styles.cover} /> : <View style={styles.coverEmpty}><Text style={styles.coverSymbol}>♧</Text></View>}
+            {item.coverImageUrl ? <Image source={{ uri: mediaUrl(item.coverImageUrl) }} style={styles.cover} /> : <View style={styles.coverEmpty}><Text style={styles.coverSymbol}>♧</Text></View>}
             <View style={{ flex: 1 }}>
               <Text style={styles.name}>{item.name}</Text>
               <Text style={styles.meta}>{item.memberCount} üye · {item.visibility === "PUBLIC" ? "Herkese açık" : "Özel"}</Text>
