@@ -4,7 +4,7 @@ import { router } from "expo-router";
 import { Screen } from "../../components/Screen";
 import { Card, Empty, ErrorText, Field, Heading, Loading } from "../../components/UI";
 import { theme } from "../../constants/theme";
-import { api } from "../../services/api";
+import { api, mediaUrl } from "../../services/api";
 import { Book } from "../../types";
 
 export default function DiscoverScreen() {
@@ -48,7 +48,7 @@ export default function DiscoverScreen() {
       {filtered.map(book => (
         <Card key={book.id}>
           <View style={styles.bookRow}>
-            {book.coverImageUrl ? <Image source={{ uri: book.coverImageUrl }} style={styles.cover} /> : <View style={styles.coverPlaceholder}><Text style={styles.coverSymbol}>▤</Text></View>}
+            {book.coverImageUrl ? <Image source={{ uri: mediaUrl(book.coverImageUrl) }} style={styles.cover} /> : <View style={styles.coverPlaceholder}><Text style={styles.coverSymbol}>▤</Text></View>}
             <View style={styles.bookInfo}>
               <Text style={styles.bookTitle}>{book.title}</Text>
               <Text style={styles.bookAuthor}>{book.author}</Text>
