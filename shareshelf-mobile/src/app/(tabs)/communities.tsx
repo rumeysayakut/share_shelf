@@ -12,7 +12,7 @@ export default function CommunitiesScreen() {
   const { user } = useAuth();
   const [items, setItems] = useState<Community[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [error, setError] = useState("");\n  const [showForm, setShowForm] = useState(false);\n  const [name, setName] = useState("");\n  const [description, setDescription] = useState("");
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -24,7 +24,7 @@ export default function CommunitiesScreen() {
 
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
-  async function join(id: number) {
+  async function createCommunity() {\n    if (!user) { router.push("/login"); return; }\n    setError("");\n    try {\n      await api("/api/communities", { method: "POST", body: { name: name.trim(), description: description.trim(), visibility: "PUBLIC" } });\n      setName("");\n      setDescription("");\n      setShowForm(false);\n      await load();\n    } catch (e) { setError(e instanceof Error ? e.message : "Topluluk oluşturulamadı."); }\n  }\n\n  async function join(id: number) {
     if (!user) { router.push("/login"); return; }
     setError("");
     try {
@@ -37,7 +37,7 @@ export default function CommunitiesScreen() {
 
   return (
     <Screen>
-      <Heading title="Topluluklar" subtitle="Kitaplar etrafında buluş, fikirlerini paylaş ve birlikte oku." />
+      <Heading title="Topluluklar" subtitle="Kitaplar etrafında buluş, fikirlerini paylaş ve birlikte oku." />\n      <ActionButton title={showForm ? "Oluşturma formunu kapat" : "＋ Yeni topluluk oluştur"} onPress={() => user ? setShowForm(!showForm) : router.push("/login")} />\n      {showForm ? <Card>\n        <Text style={styles.name}>Yeni topluluk</Text>\n        <Field value={name} onChangeText={setName} placeholder="Topluluk adı" />\n        <Field value={description} onChangeText={setDescription} placeholder="Topluluk açıklaması" />\n        <ActionButton title="Topluluğu oluştur" onPress={createCommunity} disabled={!name.trim()} />\n      </Card> : null}
       {loading ? <Loading /> : null}
       {error ? <ErrorText message={error} /> : null}
       {!loading && items.length === 0 ? <Empty message="Henüz görüntülenebilir topluluk bulunmuyor." /> : null}
