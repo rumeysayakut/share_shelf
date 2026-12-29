@@ -8,7 +8,7 @@ export function setSession(access: string | null, refresh: string | null) {
   refreshToken = refresh;
 }
 
-export function clearSession() {
+export function getRefreshToken() {\n  return refreshToken;\n}\n\nexport function clearSession() {
   accessToken = null;
   refreshToken = null;
 }
