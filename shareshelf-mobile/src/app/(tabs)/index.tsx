@@ -62,7 +62,7 @@ export default function DiscoverScreen() {
         <Text style={styles.premiumEyebrow}>SHARESHELF SEÇKİSİ</Text>
         <Text style={styles.premiumTitle}>Premium Koleksiyonlar</Text>
         <Text style={styles.premiumText}>Özenle hazırlanan dijital kitap seçkilerini keşfet.</Text>
-      </View>
+      </Pressable>
     </Screen>
   );
 }
