@@ -89,5 +89,6 @@ const styles = StyleSheet.create({
   premium: { backgroundColor: theme.colors.primary, borderRadius: 18, padding: 20, marginTop: 10 },
   premiumEyebrow: { color: "#E8C99A", fontWeight: "800", fontSize: 10, letterSpacing: 1.3, marginBottom: 10 },
   premiumTitle: { color: "#FFFFFF", fontSize: 20, fontWeight: "800" },
-  premiumText: { color: "#E8EEE9", fontSize: 13, lineHeight: 20, marginTop: 8 },\n  premiumLink: { color: "#E8C99A", fontSize: 12, fontWeight: "800", marginTop: 14 }
+  premiumText: { color: "#E8EEE9", fontSize: 13, lineHeight: 20, marginTop: 8 },
+  premiumLink: { color: "#E8C99A", fontSize: 12, fontWeight: "800", marginTop: 14 }
 });
