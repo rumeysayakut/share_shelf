@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import * as SecureStore from "expo-secure-store";
 import { api, clearSession, setSession } from "../services/api";
-import { AuthResponse, User } from "../types";
+import type { AuthResponse, User } from "../types";
 
 type AuthContextValue = {
   user: User | null;
