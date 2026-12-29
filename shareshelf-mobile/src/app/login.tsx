@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { router } from "expo-router";
 import { StyleSheet, Text } from "react-native";
 import { Screen } from "../components/Screen";
@@ -28,7 +28,7 @@ export default function LoginScreen() {
     } finally { setBusy(false); }
   }
 
-  if (user) router.replace("/(tabs)/profile");
+  useEffect(() => { if (user) router.replace("/(tabs)/profile"); }, [user]);
 
   return (
     <Screen>
