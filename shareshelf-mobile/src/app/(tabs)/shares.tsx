@@ -10,12 +10,17 @@ import { Book, BookShare } from "../../types";
 
 export default function SharesScreen() {
   const { user } = useAuth();
-  const [shares, setShares] = useState<BookShare[]>([]);\n  const [view, setView] = useState<"discover" | "mine">("discover");
+  const [shares, setShares] = useState<BookShare[]>([]);
+  const [view, setView] = useState<"discover" | "mine">("discover");
   const [books, setBooks] = useState<Book[]>([]);
   const [selectedBook, setSelectedBook] = useState<number | null>(null);
   const [description, setDescription] = useState("");
   const [condition, setCondition] = useState("");
-  const [showForm, setShowForm] = useState(false);\n  const [showBookForm, setShowBookForm] = useState(false);\n  const [newTitle, setNewTitle] = useState("");\n  const [newAuthor, setNewAuthor] = useState("");\n  const [newDescription, setNewDescription] = useState("");
+  const [showForm, setShowForm] = useState(false);
+  const [showBookForm, setShowBookForm] = useState(false);
+  const [newTitle, setNewTitle] = useState("");
+  const [newAuthor, setNewAuthor] = useState("");
+  const [newDescription, setNewDescription] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -34,7 +39,24 @@ export default function SharesScreen() {
 
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
-  async function createBook() {\n    if (!user) { router.push("/login"); return; }\n    if (!newTitle.trim() || !newAuthor.trim() || !newDescription.trim()) { setError("Kitap adı, yazar ve açıklama zorunludur."); return; }\n    setSaving(true);\n    setError("");\n    try {\n      const book = await api<Book>("/api/books", { method: "POST", body: { title: newTitle.trim(), author: newAuthor.trim(), description: newDescription.trim() } });\n      setBooks(current => [book, ...current]);\n      setSelectedBook(book.id);\n      setShowBookForm(false);\n      setNewTitle("");\n      setNewAuthor("");\n      setNewDescription("");\n    } catch (e) { setError(e instanceof Error ? e.message : "Kitap kataloğa eklenemedi."); }\n    finally { setSaving(false); }\n  }\n\n  async function createShare() {
+  async function createBook() {
+    if (!user) { router.push("/login"); return; }
+    if (!newTitle.trim() || !newAuthor.trim() || !newDescription.trim()) { setError("Kitap adı, yazar ve açıklama zorunludur."); return; }
+    setSaving(true);
+    setError("");
+    try {
+      const book = await api<Book>("/api/books", { method: "POST", body: { title: newTitle.trim(), author: newAuthor.trim(), description: newDescription.trim() } });
+      setBooks(current => [book, ...current]);
+      setSelectedBook(book.id);
+      setShowBookForm(false);
+      setNewTitle("");
+      setNewAuthor("");
+      setNewDescription("");
+    } catch (e) { setError(e instanceof Error ? e.message : "Kitap kataloğa eklenemedi."); }
+    finally { setSaving(false); }
+  }
+
+  async function createShare() {
     if (!user) { router.push("/login"); return; }
     if (!selectedBook) { setError("Paylaşmak istediğin kitabı seç."); return; }
     setSaving(true);
@@ -53,7 +75,11 @@ export default function SharesScreen() {
   return (
     <Screen>
       <Heading title="Kitap Paylaşımı" subtitle="Başkalarının okuyabilmesi için kitaplarını paylaş." />
-      <View style={styles.filters}>\n        <Text onPress={() => setView("discover")} style={[styles.filter, view === "discover" && styles.activeFilter]}>Keşfet</Text>\n        <Text onPress={() => user ? setView("mine") : router.push("/login")} style={[styles.filter, view === "mine" && styles.activeFilter]}>Paylaşımlarım</Text>\n      </View>\n      {view === "mine" ? <ActionButton title={showForm ? "Paylaşım formunu kapat" : "＋ Yeni kitap paylaş"} onPress={() => user ? setShowForm(!showForm) : router.push("/login")} /> : null}
+      <View style={styles.filters}>
+        <Text onPress={() => setView("discover")} style={[styles.filter, view === "discover" && styles.activeFilter]}>Keşfet</Text>
+        <Text onPress={() => user ? setView("mine") : router.push("/login")} style={[styles.filter, view === "mine" && styles.activeFilter]}>Paylaşımlarım</Text>
+      </View>
+      {view === "mine" ? <ActionButton title={showForm ? "Paylaşım formunu kapat" : "＋ Yeni kitap paylaş"} onPress={() => user ? setShowForm(!showForm) : router.push("/login")} /> : null}
       {showForm ? (
         <Card>
           <Text style={styles.formTitle}>Kitap seç</Text>
@@ -64,7 +90,17 @@ export default function SharesScreen() {
               <Text style={styles.choiceAuthor}>{book.author}</Text>
             </Pressable>
           ))}
-          <ActionButton title={showBookForm ? "Yeni kitap formunu kapat" : "Kitap katalogda yok mu? Yeni kitap ekle"} onPress={() => setShowBookForm(!showBookForm)} secondary />\n          {showBookForm ? (\n            <>\n              <Text style={styles.formTitle}>Kataloğa yeni kitap ekle</Text>\n              <Field value={newTitle} onChangeText={setNewTitle} placeholder="Kitap adı" />\n              <Field value={newAuthor} onChangeText={setNewAuthor} placeholder="Yazar" />\n              <Field value={newDescription} onChangeText={setNewDescription} placeholder="Kitap açıklaması" />\n              <ActionButton title={saving ? "Ekleniyor..." : "Kitabı kataloğa ekle"} onPress={createBook} disabled={saving} />\n            </>\n          ) : null}\n          <Field value={condition} onChangeText={setCondition} placeholder="Kitabın durumu (isteğe bağlı)" />
+          <ActionButton title={showBookForm ? "Yeni kitap formunu kapat" : "Kitap katalogda yok mu? Yeni kitap ekle"} onPress={() => setShowBookForm(!showBookForm)} secondary />
+          {showBookForm ? (
+            <>
+              <Text style={styles.formTitle}>Kataloğa yeni kitap ekle</Text>
+              <Field value={newTitle} onChangeText={setNewTitle} placeholder="Kitap adı" />
+              <Field value={newAuthor} onChangeText={setNewAuthor} placeholder="Yazar" />
+              <Field value={newDescription} onChangeText={setNewDescription} placeholder="Kitap açıklaması" />
+              <ActionButton title={saving ? "Ekleniyor..." : "Kitabı kataloğa ekle"} onPress={createBook} disabled={saving} />
+            </>
+          ) : null}
+          <Field value={condition} onChangeText={setCondition} placeholder="Kitabın durumu (isteğe bağlı)" />
           <Field value={description} onChangeText={setDescription} placeholder="Paylaşım açıklaması" />
           <ActionButton title={saving ? "Kaydediliyor..." : "Kitabımı paylaş"} onPress={createShare} disabled={saving || !selectedBook} />
         </Card>
@@ -94,7 +130,10 @@ export default function SharesScreen() {
   );
 }
 
-const styles = StyleSheet.create({\n  filters: { flexDirection: "row", backgroundColor: theme.colors.primarySoft, borderRadius: 12, padding: 4, marginBottom: 16 },\n  filter: { flex: 1, textAlign: "center", color: theme.colors.muted, paddingVertical: 10, fontSize: 12, fontWeight: "700" },\n  activeFilter: { color: theme.colors.primary, backgroundColor: theme.colors.surface, borderRadius: 9 },
+const styles = StyleSheet.create({
+  filters: { flexDirection: "row", backgroundColor: theme.colors.primarySoft, borderRadius: 12, padding: 4, marginBottom: 16 },
+  filter: { flex: 1, textAlign: "center", color: theme.colors.muted, paddingVertical: 10, fontSize: 12, fontWeight: "700" },
+  activeFilter: { color: theme.colors.primary, backgroundColor: theme.colors.surface, borderRadius: 9 },
   row: { flexDirection: "row", alignItems: "center" },
   cover: { width: 62, height: 82, borderRadius: 8, marginRight: 13 },
   placeholder: { width: 62, height: 82, borderRadius: 8, marginRight: 13, backgroundColor: theme.colors.primarySoft, alignItems: "center", justifyContent: "center" },
