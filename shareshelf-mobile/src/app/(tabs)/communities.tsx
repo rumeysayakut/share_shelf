@@ -28,7 +28,9 @@ export default function CommunitiesScreen() {
     if (!user) { router.push("/login"); return; }
     setError("");
     try {
-      await api(`/api/communities/${id}/join`, { method: "POST" });
+      const selected = items.find(item => item.id === id);
+      if (selected?.visibility === "PUBLIC") await api(`/api/communities/${id}/join`, { method: "POST" });
+      else await api(`/api/communities/${id}/join-requests`, { method: "POST" });
       await load();
     } catch (e) { setError(e instanceof Error ? e.message : "Topluluğa katılınamadı."); }
   }
