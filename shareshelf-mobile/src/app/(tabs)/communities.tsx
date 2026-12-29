@@ -51,7 +51,7 @@ export default function CommunitiesScreen() {
             </View>
           </View>
           {item.description ? <Text style={styles.description}>{item.description}</Text> : null}
-          {item.currentUserMember ? <><Text style={styles.member}>Bu topluluğun üyesisin</Text><ActionButton title="Topluluğu aç" secondary onPress={() => router.push(`/community/${item.id}`)} /></> : item.currentUserJoinRequestStatus ? <Text style={styles.pending}>Katılım isteğin bekliyor</Text> : <ActionButton title={item.visibility === "PUBLIC" ? "Topluluğa katıl" : "Katılım isteği gönder"} onPress={() => join(item.id)} />}
+          {item.currentUserMember ? <><Text style={styles.member}>Bu topluluğun üyesisin</Text><ActionButton title="Topluluğu aç" secondary onPress={() => router.push({ pathname: "/community/[id]", params: { id: String(item.id) } })} /></> : item.currentUserJoinRequestStatus ? <Text style={styles.pending}>Katılım isteğin bekliyor</Text> : <ActionButton title={item.visibility === "PUBLIC" ? "Topluluğa katıl" : "Katılım isteği gönder"} onPress={() => join(item.id)} />}
         </Card>
       ))}
     </Screen>
