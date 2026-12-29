@@ -10,7 +10,7 @@ import { Book, BookShare } from "../../types";
 
 export default function SharesScreen() {
   const { user } = useAuth();
-  const [shares, setShares] = useState<BookShare[]>([]);
+  const [shares, setShares] = useState<BookShare[]>([]);\n  const [view, setView] = useState<"discover" | "mine">("discover");
   const [books, setBooks] = useState<Book[]>([]);
   const [selectedBook, setSelectedBook] = useState<number | null>(null);
   const [description, setDescription] = useState("");
@@ -24,13 +24,13 @@ export default function SharesScreen() {
     setLoading(true);
     setError("");
     try {
-      const result = await api<BookShare[]>("/api/book-shares");
+      const result = await api<BookShare[]>(view === "mine" ? "/api/book-shares/mine" : "/api/book-shares");
       setShares(result);
       if (user) setBooks(await api<Book[]>("/api/books"));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Paylaşımlar yüklenemedi.");
     } finally { setLoading(false); }
-  }, [user]);
+  }, [user, view]);
 
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
@@ -53,7 +53,7 @@ export default function SharesScreen() {
   return (
     <Screen>
       <Heading title="Kitap Paylaşımı" subtitle="Başkalarının okuyabilmesi için kitaplarını paylaş." />
-      <ActionButton title={showForm ? "Paylaşım formunu kapat" : "＋ Yeni kitap paylaş"} onPress={() => user ? setShowForm(!showForm) : router.push("/login")} />
+      <View style={styles.filters}>\n        <Text onPress={() => setView("discover")} style={[styles.filter, view === "discover" && styles.activeFilter]}>Keşfet</Text>\n        <Text onPress={() => user ? setView("mine") : router.push("/login")} style={[styles.filter, view === "mine" && styles.activeFilter]}>Paylaşımlarım</Text>\n      </View>\n      {view === "mine" ? <ActionButton title={showForm ? "Paylaşım formunu kapat" : "＋ Yeni kitap paylaş"} onPress={() => user ? setShowForm(!showForm) : router.push("/login")} /> : null}
       {showForm ? (
         <Card>
           <Text style={styles.formTitle}>Kitap seç</Text>
@@ -71,7 +71,7 @@ export default function SharesScreen() {
       ) : null}
       {loading ? <Loading /> : null}
       {error ? <ErrorText message={error} /> : null}
-      {!loading && shares.length === 0 ? <Empty message="Şu anda aktif kitap paylaşımı bulunmuyor." /> : null}
+      {!loading && shares.length === 0 ? <Empty message={view === "mine" ? "Henüz kitap paylaşımın bulunmuyor." : "Şu anda aktif kitap paylaşımı bulunmuyor."} /> : null}
       {shares.map(share => (
         <Card key={share.id}>
           <View style={styles.row}>
@@ -94,7 +94,7 @@ export default function SharesScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create({\n  filters: { flexDirection: "row", backgroundColor: theme.colors.primarySoft, borderRadius: 12, padding: 4, marginBottom: 16 },\n  filter: { flex: 1, textAlign: "center", color: theme.colors.muted, paddingVertical: 10, fontSize: 12, fontWeight: "700" },\n  activeFilter: { color: theme.colors.primary, backgroundColor: theme.colors.surface, borderRadius: 9 },
   row: { flexDirection: "row", alignItems: "center" },
   cover: { width: 62, height: 82, borderRadius: 8, marginRight: 13 },
   placeholder: { width: 62, height: 82, borderRadius: 8, marginRight: 13, backgroundColor: theme.colors.primarySoft, alignItems: "center", justifyContent: "center" },
