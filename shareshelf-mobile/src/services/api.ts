@@ -48,13 +48,18 @@ async function send(path: string, options: RequestOptions, retry: boolean): Prom
   }
 
   if (response.status === 401 && retry && refreshToken && !path.startsWith("/api/auth/")) {
-    const refreshResponse = await fetch(`${API_URL}/api/auth/refresh`, {
+    const refreshResponse = await fetch(`${API_URL}/api/auth/mobile/refresh`, {
       method: "POST",
-      headers: { Accept: "application/json", Cookie: `SHARE_SHELF_REFRESH=${refreshToken}`, ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}) }
+      headers: { Accept: "application/json", "Content-Type": "application/json" },
+      body: JSON.stringify({ refreshToken })
     });
     if (refreshResponse.ok) {
       const refreshed = await refreshResponse.json();
       setSession(refreshed.accessToken, refreshed.refreshToken);
+      await Promise.all([
+        SecureStore.setItemAsync("shareshelf_access", refreshed.accessToken),
+        SecureStore.setItemAsync("shareshelf_refresh", refreshed.refreshToken)
+      ]);
       return send(path, options, false);
     }
   }
