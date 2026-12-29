@@ -1,4 +1,6 @@
-import * as SecureStore from "expo-secure-store";\n\nexport const API_URL = (process.env.EXPO_PUBLIC_API_URL || "http://13.60.180.105:8080").replace(/\/$/, "");
+import * as SecureStore from "expo-secure-store";
+
+export const API_URL = (process.env.EXPO_PUBLIC_API_URL || "http://13.60.180.105:8080").replace(/\/$/, "");
 
 let accessToken: string | null = null;
 let refreshToken: string | null = null;
@@ -8,7 +10,11 @@ export function setSession(access: string | null, refresh: string | null) {
   refreshToken = refresh;
 }
 
-export function getRefreshToken() {\n  return refreshToken;\n}\n\nexport function clearSession() {
+export function getRefreshToken() {
+  return refreshToken;
+}
+
+export function clearSession() {
   accessToken = null;
   refreshToken = null;
 }
