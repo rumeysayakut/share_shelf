@@ -1,13 +1,22 @@
-const API_URL = process.env.EXPO_PUBLIC_API_URL || "http://13.60.180.105:8080";
+export const API_URL = (process.env.EXPO_PUBLIC_API_URL || "http://13.60.180.105:8080").replace(/\/$/, "");
 
 let accessToken: string | null = null;
+let refreshToken: string | null = null;
 
-export function setAccessToken(token: string | null) {
-  accessToken = token;
+export function setSession(access: string | null, refresh: string | null) {
+  accessToken = access;
+  refreshToken = refresh;
 }
 
-export function getAccessToken() {
-  return accessToken;
+export function clearSession() {
+  accessToken = null;
+  refreshToken = null;
+}
+
+export function mediaUrl(path?: string | null) {
+  if (!path) return undefined;
+  if (/^https?:\/\//i.test(path)) return path;
+  return `${API_URL}${path.startsWith("/") ? "" : "/"}${path}`;
 }
 
 type RequestOptions = {
@@ -15,21 +24,13 @@ type RequestOptions = {
   body?: unknown;
 };
 
-export async function api<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const headers: Record<string, string> = {
-    Accept: "application/json"
-  };
-
-  if (options.body !== undefined) {
-    headers["Content-Type"] = "application/json";
-  }
-
-  if (accessToken) {
-    headers.Authorization = `Bearer ${accessToken}`;
-  }
+async function send(path: string, options: RequestOptions, retry: boolean): Promise<Response> {
+  const headers: Record<string, string> = { Accept: "application/json" };
+  if (options.body !== undefined) headers["Content-Type"] = "application/json";
+  if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
+  if (refreshToken) headers.Cookie = `SHARE_SHELF_REFRESH=${refreshToken}`;
 
   let response: Response;
-
   try {
     response = await fetch(`${API_URL}${path}`, {
       method: options.method || "GET",
@@ -40,26 +41,34 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
     throw new Error("Sunucuya bağlanılamadı. İnternet bağlantısını ve API adresini kontrol edin.");
   }
 
-  if (response.status === 204) {
-    return undefined as T;
-  }
-
-  const text = await response.text();
-  let data: any = null;
-
-  if (text) {
-    try {
-      data = JSON.parse(text);
-    } catch {
-      data = text;
+  if (response.status === 401 && retry && refreshToken && !path.startsWith("/api/auth/")) {
+    const refreshResponse = await fetch(`${API_URL}/api/auth/refresh`, {
+      method: "POST",
+      headers: { Accept: "application/json", Cookie: `SHARE_SHELF_REFRESH=${refreshToken}` }
+    });
+    if (refreshResponse.ok) {
+      const refreshed = await refreshResponse.json();
+      setSession(refreshed.accessToken, refreshed.refreshToken);
+      return send(path, options, false);
     }
   }
 
+  return response;
+}
+
+export async function api<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const response = await send(path, options, true);
+  if (response.status === 204) return undefined as T;
+
+  const text = await response.text();
+  let data: any = null;
+  if (text) {
+    try { data = JSON.parse(text); }
+    catch { data = text; }
+  }
+
   if (!response.ok) {
-    const message =
-      typeof data === "string"
-        ? data
-        : data?.message || data?.detail || data?.error || "İşlem tamamlanamadı.";
+    const message = typeof data === "string" ? data : data?.message || data?.detail || data?.error || "İşlem tamamlanamadı.";
     throw new Error(message);
   }
 
