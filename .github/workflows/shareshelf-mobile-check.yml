@@ -1,0 +1,37 @@
+name: ShareShelf Mobile and Backend Checks
+
+on:
+  push:
+    branches:
+      - feature/shareshelf-mobile
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  mobile:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: shareshelf-mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: shareshelf-mobile/package.json
+      - run: npm install --no-audit --no-fund
+      - run: npm run typecheck
+
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+      - run: chmod +x mvnw
+      - run: ./mvnw -q -DskipTests package
