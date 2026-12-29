@@ -44,7 +44,7 @@ async function send(path: string, options: RequestOptions, retry: boolean): Prom
   if (response.status === 401 && retry && refreshToken && !path.startsWith("/api/auth/")) {
     const refreshResponse = await fetch(`${API_URL}/api/auth/refresh`, {
       method: "POST",
-      headers: { Accept: "application/json", Cookie: `SHARE_SHELF_REFRESH=${refreshToken}` }
+      headers: { Accept: "application/json", Cookie: `SHARE_SHELF_REFRESH=${refreshToken}`, ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}) }
     });
     if (refreshResponse.ok) {
       const refreshed = await refreshResponse.json();
