@@ -1,6 +1,8 @@
 import * as SecureStore from "expo-secure-store";
 
-export const API_URL = (process.env.EXPO_PUBLIC_API_URL || "http://13.60.180.105:8080").replace(/\/$/, "");
+export const API_URL = (
+  process.env.EXPO_PUBLIC_API_URL || "http://13.60.180.105:8080"
+).replace(/\/$/, "");
 
 let accessToken: string | null = null;
 let refreshToken: string | null = null;
@@ -30,36 +32,63 @@ type RequestOptions = {
   body?: unknown;
 };
 
-async function send(path: string, options: RequestOptions, retry: boolean): Promise<Response> {
+async function send(
+  path: string,
+  options: RequestOptions,
+  retry: boolean,
+): Promise<Response> {
   const headers: Record<string, string> = { Accept: "application/json" };
-  if (options.body !== undefined) headers["Content-Type"] = "application/json";
-  if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
-  if (refreshToken) headers.Cookie = `SHARE_SHELF_REFRESH=${refreshToken}`;
+
+  if (options.body !== undefined) {
+    headers["Content-Type"] = "application/json";
+  }
+
+  if (accessToken) {
+    headers.Authorization = `Bearer ${accessToken}`;
+  }
+
+  if (refreshToken) {
+    headers.Cookie = `SHARE_SHELF_REFRESH=${refreshToken}`;
+  }
 
   let response: Response;
+
   try {
     response = await fetch(`${API_URL}${path}`, {
       method: options.method || "GET",
       headers,
-      body: options.body === undefined ? undefined : JSON.stringify(options.body)
+      body:
+        options.body === undefined ? undefined : JSON.stringify(options.body),
     });
   } catch {
-    throw new Error("Sunucuya bağlanılamadı. İnternet bağlantısını ve API adresini kontrol edin.");
+    throw new Error(`Sunucuya bağlanılamadı: ${API_URL}${path}`);
   }
 
-  if (response.status === 401 && retry && refreshToken && !path.startsWith("/api/auth/")) {
+  if (
+    response.status === 401 &&
+    retry &&
+    refreshToken &&
+    !path.startsWith("/api/auth/")
+  ) {
     const refreshResponse = await fetch(`${API_URL}/api/auth/mobile/refresh`, {
       method: "POST",
-      headers: { Accept: "application/json", "Content-Type": "application/json" },
-      body: JSON.stringify({ refreshToken })
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ refreshToken }),
     });
+
     if (refreshResponse.ok) {
       const refreshed = await refreshResponse.json();
+
       setSession(refreshed.accessToken, refreshed.refreshToken);
+
       await Promise.all([
         SecureStore.setItemAsync("shareshelf_access", refreshed.accessToken),
-        SecureStore.setItemAsync("shareshelf_refresh", refreshed.refreshToken)
+        SecureStore.setItemAsync("shareshelf_refresh", refreshed.refreshToken),
       ]);
+
       return send(path, options, false);
     }
   }
@@ -67,20 +96,39 @@ async function send(path: string, options: RequestOptions, retry: boolean): Prom
   return response;
 }
 
-export async function api<T>(path: string, options: RequestOptions = {}): Promise<T> {
+export async function api<T>(
+  path: string,
+  options: RequestOptions = {},
+): Promise<T> {
   const response = await send(path, options, true);
-  if (response.status === 204) return undefined as T;
+
+  if (response.status === 204) {
+    return undefined as T;
+  }
 
   const text = await response.text();
+
   let data: any = null;
+
   if (text) {
-    try { data = JSON.parse(text); }
-    catch { data = text; }
+    try {
+      data = JSON.parse(text);
+    } catch {
+      data = text;
+    }
   }
 
   if (!response.ok) {
-    const message = typeof data === "string" ? data : data?.message || data?.detail || data?.error || "İşlem tamamlanamadı.";
-    throw new Error(message);
+    const message =
+      typeof data === "string"
+        ? data
+        : data?.message ||
+          data?.detail ||
+          data?.error ||
+          data?.status ||
+          "İşlem tamamlanamadı.";
+
+    throw new Error(`${response.status} - ${path} - ${message}`);
   }
 
   return data as T;
@@ -94,5 +142,5 @@ export const endpoints = {
   register: "/api/auth/register",
   borrowingIncoming: "/api/borrowings/incoming",
   borrowingSent: "/api/borrowings/sent",
-  borrowingOperations: "/api/borrowings/operations"
+  borrowingOperations: "/api/borrowings/operations",
 };

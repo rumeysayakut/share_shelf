@@ -27,7 +27,7 @@ public class AuthController {
 
     private final AuthService authService;
     private final RefreshTokenService refreshTokenService;
-
+    
     @Value("${jwt.access-cookie-name:SHARE_SHELF_ACCESS}")
     private String accessCookieName;
 
